@@ -124,6 +124,9 @@ type Chrome struct {
 	userDir     string
 	ownsUserDir bool
 
+	// failed는 CDP가 뜨지 않은 채 닫는 중인지입니다.
+	failed bool
+
 	// stderr는 Chrome이 표준 에러에 남긴 마지막 몇 KB입니다.
 	stderr *tailBuffer
 
@@ -220,6 +223,8 @@ func Launch(ctx context.Context, opts Options) (*Chrome, error) {
 	}
 	port, path, err := waitForDevToolsPort(ctx, userDir, timeout)
 	if err != nil {
+		c.failed = true
+
 		// 먼저 닫습니다. Close가 남은 출력을 다 읽고 오므로, 그 뒤에야
 		// Chrome이 남긴 말이 온전합니다.
 		_ = c.Close()
@@ -304,6 +309,11 @@ func (c *Chrome) Close() error {
 	var err error
 	if c.cmd != nil && c.cmd.Process != nil {
 		err = c.terminate()
+	}
+	// 뜨지 못한 Chrome은 자식을 정리하지 못합니다. 남은 자식이 표준 에러를
+	// 쥐고 있으면 아래에서 유예를 통째로 기다리므로 그 전에 치웁니다.
+	if c.failed && c.ownsUserDir && c.userDir != "" {
+		sweepProfile(c.userDir)
 	}
 	c.stopLogging()
 	c.cleanup()

@@ -5,8 +5,12 @@ package browser
 import (
 	"context"
 	"os"
+	"path/filepath"
 	"runtime"
+	"slices"
+	"strconv"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -166,5 +170,56 @@ func TestStderrAlsoGoesToOptionsWriter(t *testing.T) {
 
 	if !strings.Contains(seen.String(), "흘러가야_함") {
 		t.Errorf("Options.Stderr로 안 흘렀습니다: %q", seen.String())
+	}
+}
+
+func TestLaunchFailureLeavesNoForkedChild(t *testing.T) {
+	// 실제로 남았습니다. Chrome이 기동 중에 fork한 자식이 멈춰 있었고
+	// 본체를 끝낸 뒤에도 몇 분째 살아 있었습니다.
+	//
+	// 서브셸은 exec 없이 fork만 하므로 부모의 명령줄을 그대로 물려받습니다.
+	// 그때 본 자식과 같은 모양입니다.
+	pidFile := filepath.Join(t.TempDir(), "child")
+
+	start := time.Now()
+	_ = launchFake(t, "(while :; do sleep 0.1; done) &\necho $! > '"+pidFile+"'\nwait\n")
+	took := time.Since(start)
+
+	raw, err := os.ReadFile(pidFile)
+	if err != nil {
+		t.Fatalf("자식이 안 떴습니다. 이 시험이 아무것도 안 잽니다: %v", err)
+	}
+	pid, err := strconv.Atoi(strings.TrimSpace(string(raw)))
+	if err != nil {
+		t.Fatalf("자식 PID: %v", err)
+	}
+
+	alive := func() bool { return syscall.Kill(pid, 0) == nil }
+	for range 20 {
+		if !alive() {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	if alive() {
+		_ = syscall.Kill(pid, syscall.SIGKILL)
+		t.Errorf("기동에 실패했는데 자식(%d)이 남았습니다", pid)
+	}
+	if took >= logDrainGrace {
+		t.Errorf("배수 유예를 통째로 기다렸습니다 (%v). 자식이 표준 에러를 쥐고 있습니다", took)
+	}
+}
+
+func TestPidsHoldingMatchesOnlyOurProfile(t *testing.T) {
+	const ps = `    1 /sbin/launchd
+  101 /opt/chrome --headless=new --user-data-dir=/tmp/unkongnown-profile-12 --no-first-run
+  102 /opt/chrome --type=renderer --user-data-dir=/tmp/unkongnown-profile-12
+  103 /opt/chrome --user-data-dir=/tmp/unkongnown-profile-123 --no-first-run
+  104 /opt/chrome
+  105 vim /tmp/unkongnown-profile-12/notes
+`
+	got := pidsHolding(ps, "/tmp/unkongnown-profile-12")
+	if want := []int{101, 102}; !slices.Equal(got, want) {
+		t.Errorf("고른 것 = %v, want %v", got, want)
 	}
 }
