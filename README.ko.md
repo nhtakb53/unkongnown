@@ -137,7 +137,7 @@ Chrome이 업데이트되면 기준선도 다시 떠야 합니다. **반드시 �
 브라우저여야 합니다.** 자동화된 브라우저로 뜨면 기준선 자체가 오염됩니다.
 
 ```sh
-make golden LABEL="Chrome 154 수동 (골든)"
+make golden LABEL="Chrome 159 수동 (골든)"
 ```
 
 인증서 경고가 뜨면 `고급` → `계속 진행`을 누릅니다. 자체 서명 인증서를 쓰는
@@ -159,7 +159,7 @@ JA4는 확장 종류만 보므로 낡아도 골든 대조에 드러나지 않습
 합니다.
 
 ```
-testdata/golden/chrome-154-darwin.json
+testdata/golden/chrome-159-darwin.json
 testdata/golden/chrome-151-windows.json   (아직 151이라 다시 뜨기 전까지는 안 쓰임)
 ```
 
@@ -630,6 +630,10 @@ Trust Anchor Identifiers)를 더 보내는데, Chrome이 그 확장에 싣는 �
 Chrome 154 골든(2026-10-06)에서도 같습니다. 152→154는 JA4가 같고 `ca34`
 본문만 바뀌어(206→186바이트) 본문을 다시 재서 실었습니다. UA와 `sec-ch-ua`도
 골든의 154 값으로 옮겼습니다.
+
+Chrome 159 골든(2026-12-17)에서도 같습니다. JA4와 `ca34` 본문은 154와 같고
+`Accept`에 `image/jxl`이 생겼습니다. UA와 `sec-ch-ua`, `Accept`를 골든의 159
+값으로 옮겼습니다.
 
 JA4, HTTP/2 Akamai 지문, 헤더 순서, 헤더 이름 집합이 전부 일치합니다.
 JS가 없는 것은 브라우저 없는 경로라 당연한 것이고, 그 외에는 어긋나는

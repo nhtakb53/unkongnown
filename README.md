@@ -193,7 +193,7 @@ resp, err := c.Get(ctx, "https://example.com/")   // c.Do(req) for any *http.Req
 ## Measurements
 
 From NOTES.md. Goldens are captures of Chrome opened by hand on macOS
-(Chrome 151, then 152 and 154) and Windows 11 (Chrome 151).
+(Chrome 151, then 152, 154 and 159) and Windows 11 (Chrome 151).
 
 **Automation-revealing gaps** against the hand-opened Chrome 151 baseline
 (`go test ./engine/ -run TestCriticalGapsAreZero -v`):
@@ -205,14 +205,14 @@ From NOTES.md. Goldens are captures of Chrome opened by hand on macOS
 | Headful + locale | **0** | 4 |
 
 Critical fields are `tls.*`, `h2.*`, `js.cdp.*`, `js.automation.*`,
-`js.navigator.webdriver` and `js.native.*`; with the 152 golden the count was
-again 0 in all three modes. The four left in headful mode are three window-size
-fields and `navigator.connection` (a measured RTT).
+`js.navigator.webdriver` and `js.native.*`; with the 152 and 159 goldens the
+count was again 0 in all three modes. The four left in headful mode are three
+window-size fields and `navigator.connection` (a measured RTT).
 
 **Fingerprint analysis sites** (public pages, each read once): bot.sannysoft.com
 0 detections (passed 4, ok 20, fail 0); CreepJS 0% headless, 0% stealth.
 
-**Engine A** against the Chrome 151, 152 and 154 goldens: 1 mismatch in 31
+**Engine A** against the Chrome 151, 152, 154 and 159 goldens: 1 mismatch in 31
 checks, `js.present`, absent by design.
 
 **Layer 3.** CDP probes are checked with positive and negative controls (the
