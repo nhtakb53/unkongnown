@@ -37,7 +37,7 @@ func Dir() (string, error) {
 
 // Path는 골든 파일 하나의 절대 경로입니다.
 //
-//	golden.Path("chrome-154-darwin.json")
+//	golden.Path("chrome-159-darwin.json")
 func Path(name string) (string, error) {
 	dir, err := Dir()
 	if err != nil {

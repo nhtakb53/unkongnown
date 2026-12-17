@@ -1,7 +1,7 @@
 .PHONY: help build test race vet lint probe golden baseline self check selfcheck \
 	behavior-golden behavior-self enginea enginea-check session-golden session-self session-check ci clean
 
-GOLDEN     ?= testdata/golden/chrome-154-$(shell go env GOOS).json
+GOLDEN     ?= testdata/golden/chrome-159-$(shell go env GOOS).json
 BASELINE   ?= testdata/golden/go-stdlib.json
 SELFCAP    ?= testdata/golden/engine.json
 ENGINEA    ?= testdata/golden/enginea.json

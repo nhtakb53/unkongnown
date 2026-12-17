@@ -14,9 +14,9 @@ import (
 
 func TestChromeName(t *testing.T) {
 	cases := map[string]string{
-		"darwin":  "chrome-154-darwin.json",
-		"windows": "chrome-154-windows.json",
-		"linux":   "chrome-154-linux.json",
+		"darwin":  "chrome-159-darwin.json",
+		"windows": "chrome-159-windows.json",
+		"linux":   "chrome-159-linux.json",
 	}
 	for goos, want := range cases {
 		if got := ChromeName(goos); got != want {
@@ -27,7 +27,7 @@ func TestChromeName(t *testing.T) {
 
 func TestChromePathForPicksOwnPlatform(t *testing.T) {
 	dir := t.TempDir()
-	for _, n := range []string{"chrome-154-darwin.json", "chrome-154-windows.json"} {
+	for _, n := range []string{"chrome-159-darwin.json", "chrome-159-windows.json"} {
 		mustTouch(t, filepath.Join(dir, n))
 	}
 
@@ -49,7 +49,7 @@ func TestChromePathForFallsBackAndSaysSo(t *testing.T) {
 	// 리눅스 기준선이 아직 없습니다. 비교를 건너뛰면 그 플랫폼에서는
 	// 아무것도 검증되지 않으므로 물러섭니다. 다만 조용히는 아닙니다.
 	dir := t.TempDir()
-	mustTouch(t, filepath.Join(dir, "chrome-154-darwin.json"))
+	mustTouch(t, filepath.Join(dir, "chrome-159-darwin.json"))
 
 	p, ownOS, err := chromePathFor("linux", dir)
 	if err != nil {
@@ -58,7 +58,7 @@ func TestChromePathForFallsBackAndSaysSo(t *testing.T) {
 	if ownOS {
 		t.Error("남의 것을 쓰면서 제 것이라고 합니다")
 	}
-	if filepath.Base(p) != "chrome-154-darwin.json" {
+	if filepath.Base(p) != "chrome-159-darwin.json" {
 		t.Errorf("엉뚱한 것으로 물러섰습니다: %s", filepath.Base(p))
 	}
 }
@@ -70,7 +70,7 @@ func TestChromePathForFailsWhenNothingIsThere(t *testing.T) {
 	if err == nil {
 		t.Fatal("아무것도 없는데 성공했습니다")
 	}
-	for _, want := range []string{"chrome-154-linux.json", "chrome-154-darwin.json"} {
+	for _, want := range []string{"chrome-159-linux.json", "chrome-159-darwin.json"} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("무엇을 찾았는지 안 밝힙니다 (%s 없음): %v", want, err)
 		}

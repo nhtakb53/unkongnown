@@ -30,11 +30,11 @@ import (
 //
 // macOS 것을 씁니다. 이 저장소에서 가장 먼저, 가장 오래 쓰인 기준선이라
 // 가장 많이 검증됐습니다.
-const chromeGoldenFallback = "chrome-154-darwin.json"
+const chromeGoldenFallback = "chrome-159-darwin.json"
 
 // ChromeName은 주어진 운영체제의 Chrome 골든 파일 이름입니다.
 func ChromeName(goos string) string {
-	return "chrome-154-" + goos + ".json"
+	return "chrome-159-" + goos + ".json"
 }
 
 // ChromePath는 지금 도는 운영체제의 Chrome 골든 경로입니다.
