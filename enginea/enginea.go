@@ -45,9 +45,10 @@ var basePreset = utls.HelloChrome_133
 // 본문은 클라이언트가 아는 신뢰 앵커 ID 목록이며 Chrome 루트 스토어에서
 // 옵니다. 헤드리스 Chrome 154.0.8037.98을 빈 리스너로 보내 받은 바이트를
 // 그대로 실었고, 연결마다 같았습니다. 152 때의 206바이트와 달리 186바이트로,
-// ID 넷이 빠지고 순서가 정렬됐습니다(NOTES.md "152 → 154"). JA4는 확장
-// 종류만 보므로 이 본문이 낡아도 골든 대조에는 안 드러납니다. 골든을
-// 새 major로 뜰 때마다 습관처럼 다시 재야 합니다.
+// ID 넷이 빠지고 순서가 정렬됐습니다(NOTES.md "152 → 154"). 159.0.8154.59도
+// 같은 방법으로 다시 쟀고 바이트까지 같았습니다. JA4는 확장 종류만 보므로
+// 이 본문이 낡아도 골든 대조에는 안 드러납니다. 골든을 새 major로 뜰
+// 때마다 습관처럼 다시 재야 합니다.
 const extTrustAnchorIDs uint16 = 0xca34
 
 var trustAnchorIDs = mustHex(
@@ -86,7 +87,7 @@ type Options struct {
 	// 비우면 골든과 같은 값을 씁니다.
 	AcceptLanguage string
 
-	// UserAgent를 지정하면 그 값을 씁니다. 비우면 Chrome 154.
+	// UserAgent를 지정하면 그 값을 씁니다. 비우면 Chrome 159.
 	//
 	// 바꾸려면 sec-ch-ua도 함께 바꿔야 합니다. 둘이 어긋나면 그 자체가
 	// 신호입니다. UA는 151인데 클라이언트 힌트는 120이라고 말하는
@@ -313,7 +314,7 @@ func (c *Client) dialTLS(ctx context.Context, addr string) (net.Conn, error) {
 	return u, nil
 }
 
-// chromeSpec은 Chrome 154에 맞춘 ClientHello 스펙을 만듭니다.
+// chromeSpec은 Chrome 159에 맞춘 ClientHello 스펙을 만듭니다.
 //
 // 프리셋(133)에 두 가지 보정을 얹습니다. ML-DSA 서명(151부터)과 Trust
 // Anchor Identifiers 확장(152부터)입니다. 각각 끄면 골든과 어긋나야
@@ -416,26 +417,28 @@ func (c *Client) Get(ctx context.Context, url string) (*http.Response, error) {
 	return c.Do(req)
 }
 
-// 기본 헤더 값입니다. 골든(사람이 직접 연 Chrome 154)에서 그대로 옮겼습니다.
+// 기본 헤더 값입니다. 골든(사람이 직접 연 Chrome 159)에서 그대로 옮겼습니다.
 //
 // 짐작으로 적었다가 골든 대조에서 두 개가 어긋났습니다. Accept-Language와
 // Sec-Ch-Ua는 그럴듯해 보여도 실제 값과 달랐습니다. 지문은 그럴듯함이
 // 아니라 일치가 기준입니다.
 const (
 	defaultUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) " +
-		"AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36"
+		"AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
 
 	// GREASE 브랜드("Not?A_Brand")의 구두점과 순서는 Chrome 버전마다
 	// 바뀝니다. 골든에서 관측한 그대로 씁니다.
 	//   151: "Not=A?Brand";v="99", "Google Chrome";v="151", "Chromium";v="151"
 	//   152: "Chromium";v="152", "Not?A_Brand";v="24", "Google Chrome";v="152"
 	//   154: "Chromium";v="154", "Google Chrome";v="154", "Not A(Brand";v="99"
-	defaultSecCHUA = `"Chromium";v="154", "Google Chrome";v="154", "Not A(Brand";v="99"`
+	//   159: "Google Chrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"
+	defaultSecCHUA = `"Google Chrome";v="159", "Not/A)Brand";v="8", "Chromium";v="159"`
 
 	defaultAcceptLanguage = "ko,en-US;q=0.9,en;q=0.8"
 
+	// image/jxl은 159 골든에서 처음 보였습니다. 154에는 없었습니다.
 	defaultAccept = "text/html,application/xhtml+xml,application/xml;q=0.9," +
-		"image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+		"image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
 )
 
 // applyHeaders는 호출자가 정하지 않은 헤더만 채웁니다.

@@ -1,6 +1,6 @@
 {
   "label": "unkongnown Engine A (uTLS, 브라우저 없음)",
-  "captured_at": "2026-10-06T17:33:31.772826+09:00",
+  "captured_at": "2026-12-17T16:59:27.486876+09:00",
   "network": {
     "ja4": {
       "ja4": "t13d1517h2_8daaf6152771_cb7bf5808d99",
@@ -20,7 +20,7 @@
     "negotiated_alpn": "h2",
     "negotiated_tls_version": 772,
     "negotiated_cipher": "TLS_AES_128_GCM_SHA256",
-    "remote_addr": "127.0.0.1:56222",
+    "remote_addr": "127.0.0.1:49561",
     "conn_id": 2
   },
   "http2": {
@@ -75,7 +75,7 @@
     "method": "GET",
     "host": "wk-probe.localhost:8443",
     "path": "/",
-    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
     "header_names": [
       "Accept",
       "Accept-Encoding",
@@ -108,7 +108,7 @@
     ],
     "headers": {
       "Accept": [
-        "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+        "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
       ],
       "Accept-Encoding": [
         "gzip, deflate, br, zstd"
@@ -120,7 +120,7 @@
         "u=0, i"
       ],
       "Sec-Ch-Ua": [
-        "\"Chromium\";v=\"154\", \"Google Chrome\";v=\"154\", \"Not A(Brand\";v=\"99\""
+        "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\""
       ],
       "Sec-Ch-Ua-Mobile": [
         "?0"
@@ -144,7 +144,7 @@
         "1"
       ],
       "User-Agent": [
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36"
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
       ]
     }
   }

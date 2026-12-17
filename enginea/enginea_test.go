@@ -89,6 +89,7 @@ func TestTrustAnchorIDsAreWhatCloseTheGap(t *testing.T) {
 		t.Errorf("JA4_r에 ca34가 없음: %s", with.JA4R)
 	}
 	// 본문은 Chrome 154.0.8037.98에서 잰 186바이트, 앞 2바이트는 목록 길이 184입니다.
+	// 159.0.8154.59도 같은 본문입니다.
 	// (152.0.7977.76은 206바이트였습니다. major가 오르면 여기도 같이 옮깁니다.)
 	if len(trustAnchorIDs) != 186 || trustAnchorIDs[0] != 0x00 || trustAnchorIDs[1] != 0xb8 {
 		t.Errorf("trustAnchorIDs 본문이 잰 것과 다름: %d바이트", len(trustAnchorIDs))

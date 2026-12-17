@@ -39,7 +39,7 @@ import (
 
 const clientPreface = "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n"
 
-// chromeSettings는 Chrome 151·152·154가 보내는 SETTINGS입니다. 순서까지 지문입니다.
+// chromeSettings는 Chrome 151, 152, 154, 159가 보내는 SETTINGS입니다. 순서까지 지문입니다.
 var chromeSettings = []http2.Setting{
 	{ID: http2.SettingHeaderTableSize, Val: 65536},
 	{ID: http2.SettingEnablePush, Val: 0},
