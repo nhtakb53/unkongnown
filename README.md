@@ -193,7 +193,7 @@ resp, err := c.Get(ctx, "https://example.com/")   // c.Do(req) for any *http.Req
 ## Measurements
 
 From NOTES.md. Goldens are captures of Chrome opened by hand on macOS
-(Chrome 151, then 152, 154 and 159) and Windows 11 (Chrome 151).
+(Chrome 151, then 152, 154 and 159) and Windows 11 (Chrome 151, then 159).
 
 **Automation-revealing gaps** against the hand-opened Chrome 151 baseline
 (`go test ./engine/ -run TestCriticalGapsAreZero -v`):
@@ -297,7 +297,7 @@ These are facts measured on a few machines, not guarantees.
 - WebRTC exposes the public IP, as in any browser. Behind a proxy, WebRTC UDP
   goes directly, so the two IPs disagree. Chrome's WebRTC IP-handling flags had
   no effect (Chrome 151), so this is not changed at the browser layer.
-- There is no Linux baseline yet, and the Windows golden is still Chrome 151.
+- There is no Linux baseline yet, so Linux runs compare against the macOS golden.
   Chrome for Testing differs from branded Chrome (an extra extension, `0x12e0`,
   changes the JA4), so CI installs branded Chrome.
 

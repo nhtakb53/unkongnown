@@ -160,7 +160,7 @@ JA4는 확장 종류만 보므로 낡아도 골든 대조에 드러나지 않습
 
 ```
 testdata/golden/chrome-159-darwin.json
-testdata/golden/chrome-151-windows.json   (아직 151이라 다시 뜨기 전까지는 안 쓰임)
+testdata/golden/chrome-159-windows.json
 ```
 
 `golden.ChromePath()`가 도는 운영체제 것을 고릅니다. 파일 이름에 Chrome
