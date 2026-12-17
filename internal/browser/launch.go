@@ -234,7 +234,7 @@ func Launch(ctx context.Context, opts Options) (*Chrome, error) {
 // waitForDevToolsPort는 Chrome이 프로필 디렉터리에 남기는
 // removeStaleDevToolsPort는 지난 실행이 남긴 엔드포인트 파일을 지웁니다.
 //
-// 없으면 아무 일도 하지 않습니다. 지우지 못하면 오류입니다 — 남겨 두면
+// 없으면 아무 일도 하지 않습니다. 지우지 못하면 오류입니다. 남겨 두면
 // 죽은 포트에 붙으려 하다 알 수 없는 이유로 실패하기 때문입니다.
 func removeStaleDevToolsPort(userDir string) error {
 	file := filepath.Join(userDir, devToolsPortFile)

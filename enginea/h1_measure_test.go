@@ -93,7 +93,7 @@ func TestMeasureChromeHTTP1(t *testing.T) {
 	}
 
 	if c.HTTP.Proto != "HTTP/1.1" {
-		t.Fatalf("프로토콜 = %s — h1으로 안 붙었습니다", c.HTTP.Proto)
+		t.Fatalf("프로토콜 = %s: h1으로 안 붙었습니다", c.HTTP.Proto)
 	}
 	if c.HTTP1 == nil {
 		t.Fatal("h1 지문이 안 잡힘")
@@ -136,7 +136,7 @@ func TestMeasureChromeHTTP1(t *testing.T) {
 			t.Logf("   요약: %s", gcap.HTTP1.Fingerprint)
 			t.Logf("   대소문자: %s", gcap.HTTP1.CasingOf())
 			if gcap.HTTP1.Fingerprint == c.HTTP1.Fingerprint {
-				t.Error("대조군이 Chrome과 같음 — 자가 아무것도 구분하지 못합니다")
+				t.Error("대조군이 Chrome과 같습니다. 자가 아무것도 구분하지 못합니다")
 			}
 		}
 	case <-time.After(10 * time.Second):

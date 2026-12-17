@@ -124,7 +124,7 @@ func (h *helloCatcher) wait(t *testing.T) ja4.Fingerprint {
 }
 
 // dialPreset은 주어진 프리셋으로 핸드셰이크를 시도합니다.
-// 서버가 도중에 끊으므로 오류는 무시합니다 — 우리는 보낸 것만 봅니다.
+// 서버가 도중에 끊으므로 오류는 무시합니다. 우리는 보낸 것만 봅니다.
 func dialPreset(addr string, id utls.ClientHelloID) error {
 	c, err := net.DialTimeout("tcp", addr, 3*time.Second)
 	if err != nil {
@@ -145,7 +145,7 @@ func dialPreset(addr string, id utls.ClientHelloID) error {
 }
 
 // TestMeasurePresetsAgainstGolden은 어느 프리셋이 골든에 가장 가까운지
-// 잽니다. 판정이 아니라 측정입니다 — 실패시키지 않고 표를 남깁니다.
+// 잽니다. 판정이 아니라 측정입니다. 실패시키지 않고 표를 남깁니다.
 func TestMeasurePresetsAgainstGolden(t *testing.T) {
 	wantHash, wantRaw := goldenJA4(t)
 	h := newHelloCatcher(t)
@@ -320,7 +320,7 @@ func newProbeServer(t *testing.T, h http.Handler) (*probe.Server, string) {
 	t.Cleanup(func() { _ = srv.Close() })
 
 	// 호스트명으로 붙습니다. IP로 붙으면 SNI 확장이 아예 빠져 JA4가
-	// 달라집니다 — t13d1516h2가 t13i1515h2가 됩니다(d=domain, i=IP,
+	// 달라집니다. t13d1516h2가 t13i1515h2가 됩니다(d=domain, i=IP,
 	// 확장 16개→15개). 실제 사용은 호스트명이므로 시험도 그래야 합니다.
 	_, port, err := net.SplitHostPort(srv.BoundAddr().String())
 	if err != nil {
@@ -381,7 +381,7 @@ func newHTTP1Server(t *testing.T) (*httptest.Server, string) {
 
 // chromeGoldenPath는 이 플랫폼의 Chrome 골든 경로입니다.
 //
-// 0층·1층은 플랫폼을 안 타는 것으로 실측됐습니다 — Windows와 macOS의
+// 0층·1층은 플랫폼을 안 타는 것으로 실측됐습니다. Windows와 macOS의
 // JA4와 h2 지문이 같았습니다. 그래도 이 플랫폼 것이 있으면 그것을
 // 씁니다. 확인된 사실이지 보장은 아니기 때문입니다.
 func chromeGoldenPath() (string, error) {

@@ -93,7 +93,7 @@ func (s *Session) DownloadDir() string {
 // 클릭하고 나서 구독하면 시작 알림을 놓칩니다.
 //
 // SetDownloadDir를 미리 부르지 않았다면 임시 디렉터리를 만들어 씁니다.
-// 그 디렉터리는 지우지 않습니다 — 받은 파일을 호출자가 읽어야 합니다.
+// 그 디렉터리는 지우지 않습니다. 받은 파일을 호출자가 읽어야 합니다.
 //
 //	dl, err := s.ExpectDownload(ctx, func() error {
 //	    return s.Click(ctx, "a.export")

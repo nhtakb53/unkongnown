@@ -29,7 +29,7 @@ func TestProfilePathIsStable(t *testing.T) {
 	}
 
 	// 경로가 이름만으로 정해져야 합니다. 한 프로세스 안에서 두 번
-	// 불러 같은 값이 나오는 것만으로는 부족합니다 — PID처럼 프로세스마다
+	// 불러 같은 값이 나오는 것만으로는 부족합니다. PID처럼 프로세스마다
 	// 달라지는 것이 섞여 있어도 그 검사는 통과합니다. 실행 사이에 프로필이
 	// 이어지려면 경로가 이름만의 함수여야 합니다.
 	base, err := os.UserCacheDir()
@@ -38,7 +38,7 @@ func TestProfilePathIsStable(t *testing.T) {
 	}
 	want := filepath.Join(base, "unkongnown", "profiles", "기본")
 	if a != want {
-		t.Errorf("경로가 예상과 다름 — 이름 외의 것이 섞였을 수 있습니다\n  실제: %s\n  기대: %s",
+		t.Errorf("경로가 예상과 다릅니다. 이름 외의 것이 섞였을 수 있습니다\n  실제: %s\n  기대: %s",
 			a, want)
 	}
 
@@ -149,7 +149,7 @@ func TestRelaunchOnSameProfileWorks(t *testing.T) {
 		} else if c.DebugPort == firstPort {
 			// 같은 포트가 나오면 지난 파일을 읽었다는 뜻입니다.
 			// 포트 0을 줬으므로 매번 달라야 정상입니다.
-			t.Errorf("%d회차 포트가 1회차와 같음(%s) — 지난 파일을 읽은 것으로 보입니다",
+			t.Errorf("%d회차 포트가 1회차와 같습니다(%s). 지난 파일을 읽은 것으로 보입니다",
 				i+1, c.DebugPort)
 		}
 		if err := c.Close(); err != nil {

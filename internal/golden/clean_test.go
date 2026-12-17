@@ -11,7 +11,7 @@ import (
 // # 왜 필요한가
 //
 // 골든은 모든 비교의 기준입니다. 여기가 틀리면 그 위의 모든 판정이
-// 조용히 틀립니다 — 그리고 틀렸다는 것을 알려줄 것이 없습니다.
+// 조용히 틀립니다. 그리고 틀렸다는 것을 알려줄 것이 없습니다.
 //
 // 오염되는 길이 둘 있습니다.
 //
@@ -45,10 +45,10 @@ func TestChromeGoldensAreClean(t *testing.T) {
 			}
 
 			if c.BrowserMajor() == 0 {
-				t.Error("브라우저 버전이 없습니다 — 낡았는지 판단할 수 없습니다")
+				t.Error("브라우저 버전이 없습니다. 낡았는지 판단할 수 없습니다")
 			}
 			if c.JS == nil || len(c.JS.Probes) == 0 {
-				t.Fatal("JS 프로브가 없습니다 — 2~4층을 견줄 수 없습니다")
+				t.Fatal("JS 프로브가 없습니다. 2~4층을 견줄 수 없습니다")
 			}
 
 			// 사람이 연 브라우저에는 이 흔적이 없어야 합니다.
@@ -70,7 +70,7 @@ func TestChromeGoldensAreClean(t *testing.T) {
 				got, ok := c.JS.Probes[tc.probe]
 				if !ok {
 					if tc.since > 0 && c.BrowserMajor() < tc.since {
-						t.Logf("%s 프로브 없음 — Chrome %d 골든이라 정상 (%d부터 생김)",
+						t.Logf("%s 프로브 없음: Chrome %d 골든이라 정상 (%d부터 생김)",
 							tc.probe, c.BrowserMajor(), tc.since)
 						continue
 					}
@@ -78,7 +78,7 @@ func TestChromeGoldensAreClean(t *testing.T) {
 					continue
 				}
 				if got != tc.want {
-					t.Errorf("%s = %v, want %v — 자동화로 뜬 골든일 수 있습니다",
+					t.Errorf("%s = %v, want %v: 자동화로 뜬 골든일 수 있습니다",
 						tc.probe, got, tc.want)
 				}
 			}
@@ -87,7 +87,7 @@ func TestChromeGoldensAreClean(t *testing.T) {
 			if c.HTTP != nil {
 				for name := range c.HTTP.Headers {
 					if strings.EqualFold(name, "Cache-Control") {
-						t.Errorf("Cache-Control이 있습니다 (%v) — 인증서 경고를 통과하며 "+
+						t.Errorf("Cache-Control이 있습니다 (%v). 인증서 경고를 통과하며 "+
 							"뜬 캡처입니다. 예외가 기억된 뒤 다시 뜨십시오.",
 							c.HTTP.Headers[name])
 					}
@@ -99,7 +99,7 @@ func TestChromeGoldensAreClean(t *testing.T) {
 
 func TestChromeGoldensCarryNoSecrets(t *testing.T) {
 	// 값은 저장 시점에 지워집니다. 지워지지 않은 채 커밋되면 되돌리기
-	// 어렵습니다 — 이 저장소에 실제로 관리자 JWT가 들어간 적이 있습니다.
+	// 어렵습니다. 이 저장소에 실제로 관리자 JWT가 들어간 적이 있습니다.
 	dir, err := Dir()
 	if err != nil {
 		t.Fatalf("골든 경로: %v", err)

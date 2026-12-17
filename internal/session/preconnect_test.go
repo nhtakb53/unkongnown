@@ -74,7 +74,7 @@ func hoverPreconnect(t *testing.T, click func(context.Context, *engine.Session) 
 // 안 일어난 것은 우리 결함이 아닙니다. 그래서 몇 번 시도해 보고, 끝내
 // 관측되지 않으면 기록만 남기고 넘어갑니다.
 //
-// 건너뛰지는 않습니다. CI가 건너뛴 시험을 실패로 보기 때문입니다 —
+// 건너뛰지는 않습니다. CI가 건너뛴 시험을 실패로 보기 때문입니다.
 // 브라우저를 못 찾아 전부 조용히 건너뛰는 상황을 잡으려고 둔 규칙인데,
 // 여기서 건너뛰면 그 규칙이 흔들립니다.
 func TestHoverCausesPreconnect(t *testing.T) {
@@ -122,12 +122,12 @@ func TestHoverCausesPreconnect(t *testing.T) {
 		return
 	case preconnectSkipped:
 		t.Logf("preconnect가 %d번 다 안 일어났습니다. 추측성 최적화라 자원이 "+
-			"빠듯하면 Chrome이 건너뜁니다 — 우리 결함이 아닙니다.", len(rounds))
+			"빠듯하면 Chrome이 건너뜁니다. 우리 결함이 아닙니다.", len(rounds))
 	case preconnectNoisy:
 		t.Logf("판마다 결과가 갈립니다 (%v). 한 판으로는 원인을 못 가릅니다.", rounds)
 	case preconnectContradictory:
 		// 마우스로는 꾸준히 늘어나는데 hover로는 한 번도 안 늘어나는
-		// 경우입니다. 실패로 올리지 않습니다 — 우리 결함이 아니라
+		// 경우입니다. 실패로 올리지 않습니다. 우리 결함이 아니라
 		// Chrome의 성질이기 때문입니다.
 		//
 		// 실측: macOS에서는 hover만으로 늘어납니다(1 → 2). 리눅스
@@ -136,7 +136,7 @@ func TestHoverCausesPreconnect(t *testing.T) {
 		//
 		// Hover 자체가 죽은 것이라면 그건 우리 결함인데, 그쪽은
 		// engine의 TestHoverFiresMouseOver가 따로 지킵니다.
-		t.Logf("마우스로는 늘어나는데 hover로는 안 늘어납니다: %v — "+
+		t.Logf("마우스로는 늘어나는데 hover로는 안 늘어납니다: %v. "+
 			"이 플랫폼에서는 hover가 아니라 누름이 방아쇠일 수 있습니다", rounds)
 	}
 }
@@ -159,7 +159,7 @@ const (
 	// preconnectNoisy는 판마다 갈려 결론을 못 내는 경우입니다.
 	preconnectNoisy
 	// preconnectContradictory는 마우스로는 되는데 hover로는 안 되는
-	// 경우입니다. 실패가 아니라 관측입니다 — 플랫폼마다 갈립니다.
+	// 경우입니다. 실패가 아니라 관측입니다. 플랫폼마다 갈립니다.
 	preconnectContradictory
 )
 
@@ -175,8 +175,8 @@ const (
 // (1,2,1)로 나왔는데, 마지막 판만 보고 실패로 올렸습니다. 세 판을 같이
 // 보면 그냥 갈리는 중입니다.
 //
-// 실패로 올리는 것은 한 가지뿐입니다 — 마우스로는 여러 판에서 꾸준히
-// 늘어나는데 hover로는 한 번도 안 늘어나는 경우. 그때는 원인이 hover가
+// 실패로 올리는 것은 한 가지뿐입니다. 마우스로는 여러 판에서 꾸준히
+// 늘어나는데 hover로는 한 번도 안 늘어나는 경우입니다. 그때는 원인이 hover가
 // 아니라는 실제 증거입니다.
 func judgePreconnect(rounds []preconnectRound) preconnectVerdict {
 	mouseWins, hoverWins := 0, 0
@@ -270,13 +270,13 @@ func TestPreconnectGoesToSameOrigin(t *testing.T) {
 	t.Logf("대상(%s) 연결 %d개 · 다른 곳 %d개", target, same, other)
 
 	if same < 2 {
-		// 추측성이라 안 일어날 수 있습니다. 기록만 남깁니다 —
+		// 추측성이라 안 일어날 수 있습니다. 기록만 남깁니다.
 		// 건너뛰면 CI의 "건너뜀은 실패" 규칙이 흔들립니다.
 		t.Logf("preconnect가 안 일어났습니다 (대상 연결 %d개). "+
 			"자원이 빠듯하면 Chrome이 건너뜁니다.", same)
 		return
 	}
 	if other > 0 {
-		t.Errorf("다른 곳으로 %d개 — 배경 트래픽이 섞여 세션 축 계측을 오염시킵니다", other)
+		t.Errorf("다른 곳으로 %d개: 배경 트래픽이 섞여 세션 축 계측을 오염시킵니다", other)
 	}
 }

@@ -151,7 +151,7 @@ func (r *Recorder) Reset() {
 
 // Metrics는 세션 하나의 모양입니다.
 //
-// 모든 시간은 밀리초입니다. 판정은 없습니다 — 사람 표본과 나란히 놓고
+// 모든 시간은 밀리초입니다. 판정은 없습니다. 사람 표본과 나란히 놓고
 // 보는 것이 쓰임새입니다.
 type Metrics struct {
 	// Requests는 총 요청 수입니다.
@@ -179,7 +179,7 @@ type Metrics struct {
 	Kinds map[string]int `json:"kinds"`
 
 	// Conditional은 캐시 재검증 요청 수입니다.
-	// 다시 방문했는데 0이면 캐시가 없는 브라우저 — 매번 새 프로필입니다.
+	// 다시 방문했는데 0이면 캐시가 없는 브라우저, 곧 매번 새 프로필입니다.
 	Conditional int `json:"conditional"`
 
 	// Paths는 받아간 경로를 처음 등장 순서로 나열한 것입니다.

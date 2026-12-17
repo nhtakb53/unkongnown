@@ -80,7 +80,7 @@ func TestDetectVersionOnRealChrome(t *testing.T) {
 	t.Logf("설치된 브라우저: %s", v)
 
 	if v.Major < 100 {
-		t.Errorf("major = %d — 파싱이 잘못된 것으로 보입니다", v.Major)
+		t.Errorf("major = %d: 파싱이 잘못된 것으로 보입니다", v.Major)
 	}
 	// UA는 major만 싣고 나머지를 0으로 뭉갭니다. 여기서는 전체가
 	// 나와야 합니다.

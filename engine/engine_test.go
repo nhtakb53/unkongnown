@@ -434,7 +434,7 @@ func TestFillTypesRealKeys(t *testing.T) {
 		t.Errorf("value = %q, want 새로운 값 (기존값이 남아 있으면 선택이 안 된 것)", value)
 	}
 
-	// input 이벤트가 실제로 발생했는지 — value만 덮어썼다면 여기가 비어 있습니다.
+	// input 이벤트가 실제로 발생했는지 봅니다. value만 덮어썼다면 여기가 비어 있습니다.
 	echo, err := s.Text(ctx, "#field-echo")
 	if err != nil {
 		t.Fatalf("Text(#field-echo): %v", err)
@@ -513,7 +513,7 @@ func TestRuntimeEnableIsForbidden(t *testing.T) {
 
 	err := s.Conn().Call(ctx, s.SessionID(), "Runtime.enable", nil, nil)
 	if err == nil {
-		t.Fatal("Runtime.enable이 호출되었음 — 금지 장치가 동작하지 않음")
+		t.Fatal("Runtime.enable이 호출되었음: 금지 장치가 동작하지 않음")
 	}
 	if !errors.Is(err, cdp.ErrForbidden) {
 		t.Errorf("오류가 ErrForbidden이 아님: %v", err)
@@ -558,7 +558,7 @@ func TestNotActionableErrorSurvivesSlowCDP(t *testing.T) {
 		}
 		var na *NotActionableError
 		if !errors.As(err, &na) {
-			t.Errorf("%v 마감에서 오류 = %T %v — NotActionableError여야 합니다", d, err, err)
+			t.Errorf("%v 마감에서 오류 = %T %v. NotActionableError여야 합니다", d, err, err)
 			continue
 		}
 		if na.Selector != "#없는요소" {

@@ -18,7 +18,7 @@ import (
 // ML-DSA 서명 알고리즘 (사후양자).
 //
 // Chrome 151부터 이 셋을 서명 알고리즘 목록 *맨 앞*에 실어 보냅니다.
-// uTLS 1.8.2의 Chrome_133 프리셋에는 없습니다 — 18버전 차이가 정확히
+// uTLS 1.8.2의 Chrome_133 프리셋에는 없습니다. 18버전 차이가 정확히
 // 여기서 납니다.
 //
 // 실측으로 좁힌 결과입니다. Chrome_133은 골든과 암호군·확장이 이미
@@ -46,7 +46,7 @@ var basePreset = utls.HelloChrome_133
 // 옵니다. 헤드리스 Chrome 154.0.8037.98을 빈 리스너로 보내 받은 바이트를
 // 그대로 실었고, 연결마다 같았습니다. 152 때의 206바이트와 달리 186바이트로,
 // ID 넷이 빠지고 순서가 정렬됐습니다(NOTES.md "152 → 154"). JA4는 확장
-// 종류만 보므로 이 본문이 낡아도 골든 대조에는 안 드러납니다 — 골든을
+// 종류만 보므로 이 본문이 낡아도 골든 대조에는 안 드러납니다. 골든을
 // 새 major로 뜰 때마다 습관처럼 다시 재야 합니다.
 const extTrustAnchorIDs uint16 = 0xca34
 
@@ -75,7 +75,7 @@ type Options struct {
 	Timeout time.Duration
 
 	// NoPQSignatures가 참이면 ML-DSA 보정을 하지 않습니다.
-	// 대조 실험용입니다 — 평소에는 꺼 두어야 합니다.
+	// 대조 실험용입니다. 평소에는 꺼 두어야 합니다.
 	NoPQSignatures bool
 
 	// NoTrustAnchorIDs가 참이면 Trust Anchor Identifiers 확장을 싣지 않습니다.
@@ -89,7 +89,7 @@ type Options struct {
 	// UserAgent를 지정하면 그 값을 씁니다. 비우면 Chrome 154.
 	//
 	// 바꾸려면 sec-ch-ua도 함께 바꿔야 합니다. 둘이 어긋나면 그 자체가
-	// 신호입니다 — UA는 151인데 클라이언트 힌트는 120이라고 말하는
+	// 신호입니다. UA는 151인데 클라이언트 힌트는 120이라고 말하는
 	// 브라우저는 없습니다.
 	UserAgent string
 
@@ -142,7 +142,7 @@ type Client struct {
 // RoundTrip은 협상된 프로토콜에 맞는 경로로 보냅니다.
 //
 // 사이트가 h2를 광고하면 h2로, 아니면 h1으로 갑니다. 둘 다 Chrome의
-// 1층 지문을 냅니다 — 다만 h1과 h2는 지문 자체가 다르므로 각각
+// 1층 지문을 냅니다. 다만 h1과 h2는 지문 자체가 다르므로 각각
 // 맞춰야 합니다.
 func (c *Client) RoundTrip(req *http.Request) (*http.Response, error) {
 	addr := addrOf(req.URL)
@@ -154,7 +154,7 @@ func (c *Client) RoundTrip(req *http.Request) (*http.Response, error) {
 		return nil, err
 	}
 	// 헤더는 프로토콜을 안 뒤에 붙입니다. h1과 h2는 보내는 헤더 자체가
-	// 다릅니다 — h1은 Connection을 보내고 Priority를 안 보냅니다.
+	// 다릅니다. h1은 Connection을 보내고 Priority를 안 보냅니다.
 	c.applyHeaders(req, proto)
 
 	if proto == "h2" {
@@ -317,7 +317,7 @@ func (c *Client) dialTLS(ctx context.Context, addr string) (net.Conn, error) {
 //
 // 프리셋(133)에 두 가지 보정을 얹습니다. ML-DSA 서명(151부터)과 Trust
 // Anchor Identifiers 확장(152부터)입니다. 각각 끄면 골든과 어긋나야
-// 하고, 그것을 시험이 지킵니다 — 껐는데도 같다면 보정이 하는 일이 없는 것입니다.
+// 하고, 그것을 시험이 지킵니다. 껐는데도 같다면 보정이 하는 일이 없는 것입니다.
 func chromeSpec(noPQ, noTAI bool) (*utls.ClientHelloSpec, error) {
 	spec, err := utls.UTLSIdToSpec(basePreset)
 	if err != nil {
@@ -366,7 +366,7 @@ func addTrustAnchorIDs(spec *utls.ClientHelloSpec) {
 // addPQSignatures는 서명 알고리즘 목록 맨 앞에 ML-DSA 셋을 넣습니다.
 //
 // 순서가 중요합니다. JA4는 서명 알고리즘을 정렬하지 않고 보낸 순서
-// 그대로 씁니다 — 뒤에 붙이면 해시가 여전히 어긋납니다.
+// 그대로 씁니다. 뒤에 붙이면 해시가 여전히 어긋납니다.
 func addPQSignatures(spec *utls.ClientHelloSpec) error {
 	pq := []utls.SignatureScheme{sigMLDSA44, sigMLDSA65, sigMLDSA87}
 
@@ -440,7 +440,7 @@ const (
 
 // applyHeaders는 호출자가 정하지 않은 헤더만 채웁니다.
 //
-// 값만 정합니다. 순서는 h2client.go의 chromeHeaderOrder가 정합니다 —
+// 값만 정합니다. 순서는 h2client.go의 chromeHeaderOrder가 정합니다.
 // Go의 http.Header는 맵이라 여기에 순서를 담을 수 없습니다.
 func (c *Client) applyHeaders(req *http.Request, proto string) {
 	ua := or(c.opts.UserAgent, defaultUserAgent)
@@ -465,7 +465,7 @@ func (c *Client) applyHeaders(req *http.Request, proto string) {
 	// 프로토콜마다 다른 것 (실측).
 	//
 	// h1은 Connection: keep-alive를 보내고 Priority를 안 보냅니다.
-	// h2는 반대입니다 — Connection은 h2에서 금지된 헤더이고, 우선순위는
+	// h2는 반대입니다. Connection은 h2에서 금지된 헤더이고, 우선순위는
 	// priority 헤더로 전합니다.
 	if proto == "h2" {
 		pairs = append(pairs, [2]string{"priority", "u=0, i"})

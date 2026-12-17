@@ -65,7 +65,7 @@ func TestPublicAPIDoesNotLeakInternalTypes(t *testing.T) {
 // internalTypesIn은 타입에서 닿을 수 있는 내부 타입을 모읍니다.
 //
 // 메서드 시그니처와 구조체의 공개 필드까지 봅니다. 반환값 하나만 봐도
-// 안 되고 필드만 봐도 안 됩니다 — 어느 쪽으로든 새면 같은 문제입니다.
+// 안 되고 필드만 봐도 안 됩니다. 어느 쪽으로든 새면 같은 문제입니다.
 func internalTypesIn(t types.Type) []string {
 	var found []string
 	seen := map[types.Type]bool{}
@@ -171,7 +171,7 @@ func TestEngineIsReachableFromOutside(t *testing.T) {
 		"ForgetProfile",
 	} {
 		if obj := scope.Lookup(name); obj == nil || !obj.Exported() {
-			t.Errorf("engine.%s가 공개돼 있지 않습니다 — 서비스에서 쓸 수 없습니다", name)
+			t.Errorf("engine.%s가 공개돼 있지 않습니다. 서비스에서 쓸 수 없습니다", name)
 		}
 	}
 }
@@ -194,7 +194,7 @@ func TestNoPackageIsAccidentallyPublic(t *testing.T) {
 	for _, name := range shouldStayInternal {
 		path := "github.com/nhtakb53/unkongnown/" + name
 		if _, err := imp.Import(path); err == nil {
-			t.Errorf("%s가 공개됐습니다 — 계측 도구는 안에 있어야 합니다", path)
+			t.Errorf("%s가 공개됐습니다. 계측 도구는 안에 있어야 합니다", path)
 		}
 	}
 }

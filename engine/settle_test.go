@@ -10,7 +10,7 @@ import (
 // 화면 기하가 실제로 바뀔 때까지 기다리는 부분.
 //
 // CDP 호출은 곧바로 돌아오지만 재배치는 그 뒤에 일어납니다. 그 틈에
-// innerWidth를 읽으면 옛 값이 나오고, 느린 기계일수록 틈이 큽니다 —
+// innerWidth를 읽으면 옛 값이 나오고 느린 기계일수록 틈이 큽니다.
 // 리눅스 러너에서 ClearViewport 뒤에 덮어쓴 값이 그대로 나왔습니다.
 //
 // 브라우저 없이 잽니다. 재배치 지연을 브라우저로 재현하려면 기계 속도에
@@ -31,7 +31,7 @@ func TestSettleViewportReturnsAsSoonAsItMatches(t *testing.T) {
 		t.Fatal("바뀌었는데 못 봤습니다")
 	}
 	if reads != 3 {
-		t.Errorf("%d번 읽었습니다 — 맞자마자 끝나야 합니다", reads)
+		t.Errorf("%d번 읽었습니다. 맞자마자 끝나야 합니다", reads)
 	}
 }
 

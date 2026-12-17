@@ -23,7 +23,7 @@ func TestSelectByValueAndLabel(t *testing.T) {
 	if got, _ := s.Value(ctx, "#picker"); got != "b" {
 		t.Errorf("value = %q, want b", got)
 	}
-	// change 이벤트가 실제로 발생했는지 — 페이지가 받아 적습니다.
+	// change 이벤트가 실제로 발생했는지 봅니다. 페이지가 받아 적습니다.
 	if got, _ := s.Text(ctx, "#picked"); got != "b" {
 		t.Errorf("change 미발생: #picked = %q", got)
 	}
@@ -220,7 +220,7 @@ func TestScreenshotReturnsPNG(t *testing.T) {
 		t.Fatalf("Screenshot: %v", err)
 	}
 	if len(img) < 1000 {
-		t.Errorf("스크린샷이 %d바이트뿐 — 빈 화면일 수 있습니다", len(img))
+		t.Errorf("스크린샷이 %d바이트뿐입니다. 빈 화면일 수 있습니다", len(img))
 	}
 	// PNG 매직 넘버.
 	if !bytes.HasPrefix(img, []byte{0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a}) {
@@ -280,7 +280,7 @@ func TestHumanizedInteractionsAreNotInstant(t *testing.T) {
 	}
 	// 5글자면 사람 기준 최소 수백 밀리초입니다.
 	if elapsed := time.Since(started); elapsed < 300*time.Millisecond {
-		t.Errorf("5글자를 %v 만에 입력 — 사람 흉내가 동작하지 않는 것으로 보임", elapsed)
+		t.Errorf("5글자를 %v 만에 입력: 사람 흉내가 동작하지 않는 것으로 보임", elapsed)
 	}
 }
 

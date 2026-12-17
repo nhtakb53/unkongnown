@@ -117,7 +117,7 @@ func Parse(b []byte) (*Fingerprint, error) { return ParseRequest(b, "") }
 // # 왜 경로로 고르는가
 //
 // 브라우저는 연결 하나로 여러 요청을 보냅니다. 첫 HEADERS 프레임만 보면
-// 두 번째 요청부터는 첫 요청의 순서가 다시 나옵니다 — 쿠키나 리퍼러가
+// 두 번째 요청부터는 첫 요청의 순서가 다시 나옵니다. 쿠키나 리퍼러가
 // 붙은 요청의 순서를 영영 못 보게 됩니다. 실제로 이것 때문에 시험이
 // 연결 재사용 여부에 따라 들쭉날쭉했습니다.
 //
@@ -302,7 +302,7 @@ func (fp *Fingerprint) decodeBlocks(blocks [][]byte, wantPath string) error {
 	}
 
 	if chosen == nil {
-		// 찾는 경로가 이 연결에 없습니다. 첫 요청으로 물러서지 않습니다 —
+		// 찾는 경로가 이 연결에 없습니다. 첫 요청으로 물러서지 않습니다.
 		// 엉뚱한 요청의 순서를 맞다고 내놓는 편이 더 나쁩니다.
 		return fmt.Errorf("h2fp: %q 요청을 찾지 못했습니다 (블록 %d개)",
 			wantPath, len(blocks))

@@ -138,7 +138,7 @@ func TestPageCloseClosesOnlyThatTab(t *testing.T) {
 
 	after, err := s.Pages(ctx)
 	if err != nil {
-		t.Fatalf("Close 후 Pages: %v — 브라우저가 죽은 것으로 보임", err)
+		t.Fatalf("Close 후 Pages: %v (브라우저가 죽은 것으로 보임)", err)
 	}
 	if len(after) != len(before)-1 {
 		t.Errorf("탭 수 %d → %d, 하나 줄어야 함", len(before), len(after))

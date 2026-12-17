@@ -9,7 +9,7 @@ import (
 // 나머지 조작들.
 //
 // 자주 쓰지는 않지만 없으면 우회해야 하는 것들입니다. 우회하면 대개
-// Eval로 JS를 직접 부르게 되는데, 그러면 사람이 하는 조작과 달라집니다 —
+// Eval로 JS를 직접 부르게 되는데, 그러면 사람이 하는 조작과 달라집니다.
 // JS로 부른 클릭에는 마우스가 없고 신뢰 이벤트도 아닙니다.
 
 // jsFocus는 요소에 초점을 줍니다.
@@ -40,7 +40,7 @@ func (s *Session) Focus(ctx context.Context, selector string) error {
 		return nil
 	case "missing":
 		// WaitReady가 먼저 거르므로 보통은 여기 안 옵니다. 그 사이에
-		// 요소가 사라지는 경우를 위한 방어입니다 — 확정적으로 만들
+		// 요소가 사라지는 경우를 위한 방어입니다. 확정적으로 만들
 		// 수 없어 시험으로는 덮지 못했습니다.
 		return fmt.Errorf("engine: %s를 찾을 수 없습니다", selector)
 	default:
@@ -103,7 +103,7 @@ func (s *Session) ScrollTo(ctx context.Context, selector string) error {
 
 // DragTo는 한 요소를 다른 요소 위로 끌어다 놓습니다.
 //
-// 사람처럼 움직입니다 — 누르고, 곡선을 그리며 가고, 뗍니다. 중간 이동을
+// 사람처럼 움직입니다. 누르고 곡선을 그리며 가서 뗍니다. 중간 이동을
 // 빼면 목록 정렬 같은 것이 대개 동작하지 않습니다. 라이브러리들이
 // 드래그 중인지 판단할 때 이동 이벤트를 보기 때문입니다.
 //
@@ -190,7 +190,7 @@ func (s *Session) SelectText(ctx context.Context, selector string) (string, erro
 
 // PDF는 현재 페이지를 PDF로 만듭니다.
 //
-// 헤드리스에서만 됩니다. 화면 있는 창에서는 CDP가 거부합니다 — 그때는
+// 헤드리스에서만 됩니다. 화면 있는 창에서는 CDP가 거부합니다. 그때는
 // 오류를 그대로 올립니다. 조용히 빈 파일을 돌려주면 리포트 검증이
 // 통과한 척하게 됩니다.
 func (s *Session) PDF(ctx context.Context) ([]byte, error) {

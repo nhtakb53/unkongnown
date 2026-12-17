@@ -110,7 +110,7 @@ func TestEngineLeavesNoLayer3Trace(t *testing.T) {
 
 	for _, name := range []string{"cdp.error_stack_getter", "cdp.proto_proxy_trap", "cdp.prepare_stack_trace"} {
 		if v := c.JS.Probes[name]; v == true {
-			t.Errorf("%s가 발동함 — 엔진이 어딘가에서 Runtime 도메인을 켰습니다", name)
+			t.Errorf("%s가 발동함: 엔진이 어딘가에서 Runtime 도메인을 켰습니다", name)
 		}
 	}
 	t.Logf("3층 흔적 없음 (프로브 %d개 수집)", len(c.JS.Probes))
@@ -142,7 +142,7 @@ func TestEngineLeavesNoLayer2Trace(t *testing.T) {
 	// navigator.webdriver는 WebDriver 세션에서만 참이 됩니다.
 	// CDP 직결이므로 거짓이어야 합니다.
 	if v := c.JS.Probes["navigator.webdriver"]; v == true {
-		t.Error("navigator.webdriver가 참 — WebDriver 경로를 타고 있습니다")
+		t.Error("navigator.webdriver가 참입니다. WebDriver 경로를 타고 있습니다")
 	}
 	// 그리고 그것이 JS로 덮어쓴 값이 아니라 네이티브 getter여야 합니다.
 	if v := c.JS.Probes["webdriver.descriptor"]; v != "native-getter" {
@@ -205,7 +205,7 @@ func mustGoldenPath(t *testing.T) string {
 		t.Fatalf("골든 경로: %v", err)
 	}
 	if !ownOS {
-		t.Logf("⚠ %s 기준선이 없어 %s로 견줍니다 — 4층 차이는 플랫폼 탓일 수 있습니다",
+		t.Logf("⚠ %s 기준선이 없어 %s로 견줍니다. 4층 차이는 플랫폼 탓일 수 있습니다",
 			runtime.GOOS, filepath.Base(p))
 	}
 	return p

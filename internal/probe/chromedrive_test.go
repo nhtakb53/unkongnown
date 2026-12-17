@@ -202,8 +202,8 @@ func portOf(t *testing.T, s *Server) string {
 	return ""
 }
 
-// cdpProbes는 3층 프로브의 이름들입니다. 죽은 기법도 함께 둡니다 —
-// "하나라도 발동"이 판정이고, 어느 것이 살아 있는지가 로그에 남습니다.
+// cdpProbes는 3층 프로브의 이름들입니다. 죽은 기법도 함께 둡니다.
+// "하나라도 발동"이 판정이고 어느 것이 살아 있는지가 로그에 남습니다.
 var cdpProbes = []string{"cdp.error_stack_getter", "cdp.proto_proxy_trap", "cdp.prepare_stack_trace"}
 
 // firedProbes는 캡처에서 발동한 3층 프로브 이름을 돌려줍니다.

@@ -30,7 +30,7 @@ type Fingerprint struct {
 	Version string `json:"version"`
 
 	// HeaderOrder는 보낸 순서 그대로의 헤더 이름입니다.
-	// 대소문자도 보낸 그대로 둡니다 — 그 자체가 지문입니다.
+	// 대소문자도 보낸 그대로 둡니다. 그 자체가 지문입니다.
 	HeaderOrder []string `json:"header_order"`
 
 	// Fingerprint는 순서와 대소문자를 한 줄로 요약한 것입니다.
@@ -44,7 +44,7 @@ type Fingerprint struct {
 func Parse(b []byte) (*Fingerprint, error) {
 	s := string(b)
 
-	// 헤더는 빈 줄로 끝납니다. 관대하게 \n\n도 받습니다 — 우리가 재려는
+	// 헤더는 빈 줄로 끝납니다. 관대하게 \n\n도 받습니다. 우리가 재려는
 	// 것은 형식 준수가 아니라 순서입니다.
 	end := strings.Index(s, "\r\n\r\n")
 	sep := "\r\n"

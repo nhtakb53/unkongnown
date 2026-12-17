@@ -186,7 +186,7 @@ func TestLoadSamplesHonorsExclude(t *testing.T) {
 	}
 	for _, n := range names {
 		if n == "engine.json" {
-			t.Error("제외 대상이 포함됨 — 대상이 자기 자신을 기준으로 삼게 됨")
+			t.Error("제외 대상이 포함됨: 대상이 자기 자신을 기준으로 삼게 됨")
 		}
 	}
 }
@@ -247,14 +247,14 @@ func TestCommittedSamplesShowEngineGap(t *testing.T) {
 	out := rep.Outliers()
 
 	if len(out) == 0 {
-		t.Error("엔진이 모든 지표에서 사람 범위 안에 듦 — " +
+		t.Error("엔진이 모든 지표에서 사람 범위 안에 듦. " +
 			"궤적·타이밍을 구현했다면 이 테스트를 갱신하세요")
 	}
 
 	// 궤적 생성을 구현했으므로 마우스 지표가 존재해야 합니다.
 	for _, m := range rep.MissingInTarget {
 		if strings.HasPrefix(m, "mouse.") {
-			t.Errorf("마우스 지표 %s가 없음 — 궤적 생성이 동작하지 않음", m)
+			t.Errorf("마우스 지표 %s가 없음: 궤적 생성이 동작하지 않음", m)
 		}
 	}
 

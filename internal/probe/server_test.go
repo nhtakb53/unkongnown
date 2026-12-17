@@ -141,7 +141,7 @@ func TestServerCapturesHTTP2Fingerprint(t *testing.T) {
 	c := h.get(t, "h2")
 
 	if c.HTTP2 == nil {
-		t.Fatal("HTTP/2 지문이 수집되지 않음 — 2차 도청이 동작하지 않았을 수 있음")
+		t.Fatal("HTTP/2 지문이 수집되지 않음: 2차 도청이 동작하지 않았을 수 있음")
 	}
 	if len(c.HTTP2.Settings) == 0 {
 		t.Error("SETTINGS가 비어 있음")
@@ -207,7 +207,7 @@ func TestServerPreservesTLSState(t *testing.T) {
 
 	o := h.observe(t, "h2")
 	if !o.reqTLS {
-		t.Error("HTTP/2에서 r.TLS가 nil — tlsTap이 ConnectionState를 가림")
+		t.Error("HTTP/2에서 r.TLS가 nil: tlsTap이 ConnectionState를 가림")
 	}
 	if o.capture.Network.TLSVersion == 0 {
 		t.Error("협상된 TLS 버전이 기록되지 않음")

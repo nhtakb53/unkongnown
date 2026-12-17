@@ -14,7 +14,7 @@ import (
 // 기동 실패가 이유를 말하는지, 가짜 Chrome으로 확인합니다.
 //
 // 진짜 Chrome으로는 이걸 못 잽니다. 여기서는 잘 뜨기 때문입니다. 실패는
-// 러너에서만 났고 그때 우리는 이유를 못 봤습니다 — 그 상황을 손으로
+// 러너에서만 났고 그때 우리는 이유를 못 봤습니다. 그 상황을 손으로
 // 만들어야 다음번에 보인다는 것을 증명할 수 있습니다.
 
 // launchFake는 주어진 셸 조각을 Chrome 대신 실행하고, 반드시 실패한
@@ -22,7 +22,7 @@ import (
 //
 // 실행 파일로 /bin/sh를 씁니다. 처음에는 임시 디렉터리에 스크립트를 써서
 // 그것을 실행했는데, macOS에서 갓 쓴 파일의 첫 실행이 간헐적으로
-// 불발했습니다 — 시험이 부하에 따라 갈리는 원인이 거기였습니다. 이미
+// 불발했습니다. 시험이 부하에 따라 갈리는 원인이 거기였습니다. 이미
 // 있는 바이너리를 부르면 그 변수가 사라집니다.
 //
 // ExtraArgs가 앞에 붙으므로 "sh -c <조각> --remote-debugging-port=0 …"이
@@ -40,7 +40,7 @@ func launchFake(t *testing.T, script string) error {
 	})
 	if err == nil {
 		_ = c.Close()
-		t.Fatal("가짜 Chrome인데 기동이 성공함 — 이 시험이 아무것도 안 잽니다")
+		t.Fatal("가짜 Chrome인데 기동이 성공했습니다. 이 시험이 아무것도 안 잽니다")
 	}
 	return err
 }
@@ -104,7 +104,7 @@ func TestLaunchFailureCleansUpProfile(t *testing.T) {
 func TestLaunchFailureDoesNotWaitForTheDrainGrace(t *testing.T) {
 	// 자식이 죽었으면 EOF가 즉시 와야 합니다. 부모가 쓰기 끝을 계속
 	// 쥐고 있으면 안 오고, 그러면 닫을 때마다 유예 시간을 통째로
-	// 물어냅니다 — 결과는 맞는데 세션마다 몇 초씩 느려집니다.
+	// 물어냅니다. 결과는 맞는데 세션마다 몇 초씩 느려집니다.
 	//
 	// 실제로 그 줄이 사라진 채로 한동안 돌았고, 증상이 "조금 느리다"
 	// 뿐이라 어떤 시험도 알려주지 않았습니다.
@@ -117,7 +117,7 @@ func TestLaunchFailureDoesNotWaitForTheDrainGrace(t *testing.T) {
 	t.Logf("기동 실패까지 %v (기동 대기 %v, 배수 유예 %v)", took, startup, logDrainGrace)
 
 	if took >= startup+logDrainGrace {
-		t.Errorf("배수 유예를 통째로 기다렸습니다 (%v) — EOF가 안 오고 있습니다", took)
+		t.Errorf("배수 유예를 통째로 기다렸습니다 (%v). EOF가 안 오고 있습니다", took)
 	}
 }
 
@@ -141,7 +141,7 @@ func TestLaunchFailureLeavesNoReaderGoroutine(t *testing.T) {
 	t.Logf("goroutine %d → %d (%d회 반복)", before, after, rounds)
 
 	if grew := after - before; grew >= rounds {
-		t.Errorf("기동 실패 %d회에 goroutine이 %d개 늘어남 — 실패당 누수", rounds, grew)
+		t.Errorf("기동 실패 %d회에 goroutine이 %d개 늘어남: 실패당 누수", rounds, grew)
 	}
 }
 

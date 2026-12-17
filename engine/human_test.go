@@ -105,7 +105,7 @@ func TestPathIsNotStraightLine(t *testing.T) {
 
 	steps := h.path(from, to)
 	if len(steps) < 10 {
-		t.Fatalf("점이 %d개뿐 — 순간이동에 가까움", len(steps))
+		t.Fatalf("점이 %d개뿐: 순간이동에 가까움", len(steps))
 	}
 
 	// 경로 길이와 직선 거리를 비교합니다.
@@ -119,10 +119,10 @@ func TestPathIsNotStraightLine(t *testing.T) {
 	efficiency := straight / pathLen
 
 	if efficiency > 0.995 {
-		t.Errorf("효율 %.4f — 사실상 직선입니다", efficiency)
+		t.Errorf("효율 %.4f: 사실상 직선입니다", efficiency)
 	}
 	if efficiency < 0.3 {
-		t.Errorf("효율 %.4f — 목표까지 지나치게 돌아갑니다", efficiency)
+		t.Errorf("효율 %.4f: 목표까지 지나치게 돌아갑니다", efficiency)
 	}
 }
 
@@ -156,7 +156,7 @@ func TestPathHasDirectionChanges(t *testing.T) {
 	}
 
 	if turns == 0 {
-		t.Error("방향 전환이 없음 — 떨림이 동작하지 않는 것으로 보임")
+		t.Error("방향 전환이 없음: 떨림이 동작하지 않는 것으로 보임")
 	}
 }
 
@@ -190,7 +190,7 @@ func TestMinJerkProfile(t *testing.T) {
 		}
 		prev = v
 	}
-	// 중간이 가장 빠릅니다 — 0.5 부근의 기울기가 양 끝보다 커야 합니다.
+	// 중간이 가장 빠릅니다. 0.5 부근의 기울기가 양 끝보다 커야 합니다.
 	slopeMid := minJerk(0.55) - minJerk(0.45)
 	slopeEnd := minJerk(0.1) - minJerk(0.0)
 	if slopeMid <= slopeEnd {
@@ -228,7 +228,7 @@ func TestDriftHasMomentum(t *testing.T) {
 
 	// 무작위라면 절반쯤이 뒤집힙니다. 관성이 있으면 훨씬 적어야 합니다.
 	if ratio := float64(flips) / n; ratio > 0.25 {
-		t.Errorf("방향 반전 비율 %.2f — 관성이 동작하지 않는 것으로 보임", ratio)
+		t.Errorf("방향 반전 비율 %.2f: 관성이 동작하지 않는 것으로 보임", ratio)
 	}
 }
 
@@ -248,7 +248,7 @@ func TestDriftStaysBounded(t *testing.T) {
 
 	// 화면 크기를 훌쩍 넘어가면 안 됩니다.
 	if maxDist > 5000 {
-		t.Errorf("배회가 %.0fpx까지 벗어남 — 관성이 너무 강합니다", maxDist)
+		t.Errorf("배회가 %.0fpx까지 벗어남: 관성이 너무 강합니다", maxDist)
 	}
 }
 
@@ -276,12 +276,12 @@ func TestGlanceIsFasterAndTighterThanThink(t *testing.T) {
 			p.GlanceTime.Mean, p.ThinkTime.Mean)
 	}
 	if p.GlanceTime.StdDev >= p.ThinkTime.StdDev {
-		t.Errorf("Glance가 Think보다 안 좁음: 편차 %v vs %v — "+
+		t.Errorf("Glance가 Think보다 안 좁음: 편차 %v vs %v. "+
 			"결정이 끝난 구간은 일정해야 합니다",
 			p.GlanceTime.StdDev, p.ThinkTime.StdDev)
 	}
 	if p.GlanceTime.Min <= 0 {
-		t.Error("Glance 최솟값이 0 이하 — 즉시 반응하면 사람이 아닙니다")
+		t.Error("Glance 최솟값이 0 이하입니다. 즉시 반응하면 사람이 아닙니다")
 	}
 }
 
@@ -310,7 +310,7 @@ func TestGlanceDrawsFromItsOwnDistribution(t *testing.T) {
 		t.Errorf("평균 %v, want %v 근처", mean, want)
 	}
 	if len(seen) < n/4 {
-		t.Errorf("서로 다른 값이 %d개뿐 — 사실상 상수입니다", len(seen))
+		t.Errorf("서로 다른 값이 %d개뿐입니다. 사실상 상수입니다", len(seen))
 	}
 	floor := time.Duration(DefaultProfile().GlanceTime.Min) * time.Millisecond
 	if minSeen < floor {
@@ -367,7 +367,7 @@ func TestGlanceMethodUsesGlanceTime(t *testing.T) {
 	t.Logf("Glance 평균 %v · Think 평균 %v (시드 고정, %d회씩)", glance, think, n)
 
 	if glance >= think {
-		t.Errorf("Glance가 Think보다 안 짧음: %v vs %v — "+
+		t.Errorf("Glance가 Think보다 안 짧음: %v vs %v. "+
 			"Glance가 ThinkTime을 쓰고 있을 수 있습니다", glance, think)
 	}
 }

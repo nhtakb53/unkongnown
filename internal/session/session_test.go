@@ -165,7 +165,7 @@ func TestAnalyzeSortsByArrival(t *testing.T) {
 	}
 	// 음수 간격이 나오면 정렬이 안 된 것입니다.
 	if m.IntervalMS.Min < 0 {
-		t.Errorf("음수 간격 = %v — 도착순 정렬이 안 됨", m.IntervalMS.Min)
+		t.Errorf("음수 간격 = %v: 도착순 정렬이 안 됨", m.IntervalMS.Min)
 	}
 	if strings.Join(m.Paths, ",") != "/a,/b,/c" {
 		t.Errorf("경로 순서 = %v, want /a,/b,/c", m.Paths)
@@ -315,7 +315,7 @@ func TestRecorderIsRaceFree(t *testing.T) {
 // TestRecorderPassesThroughFlusher는 감싸면서 스트리밍을 잃지 않는지 봅니다.
 func TestRecorderPassesThroughFlusher(t *testing.T) {
 	// 결과를 채널로 받습니다. 평범한 변수에 쓰면 핸들러 고루틴과 테스트
-	// 고루틴이 경합합니다 — Body.Close()는 핸들러가 끝났음을 보장하지
+	// 고루틴이 경합합니다. Body.Close()는 핸들러가 끝났음을 보장하지
 	// 않습니다. 실제로 -race가 잡았습니다.
 	done := make(chan bool, 1)
 
@@ -341,7 +341,7 @@ func TestRecorderPassesThroughFlusher(t *testing.T) {
 	select {
 	case ok := <-done:
 		if !ok {
-			t.Error("Flusher를 잃음 — 감싸면서 스트리밍이 막힙니다")
+			t.Error("Flusher를 잃음: 감싸면서 스트리밍이 막힙니다")
 		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("핸들러가 끝나지 않음")

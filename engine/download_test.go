@@ -45,7 +45,7 @@ func TestExpectDownloadReceivesFile(t *testing.T) {
 
 	body, err := dl.Bytes()
 	if err != nil {
-		t.Fatalf("파일 읽기: %v — 경로 %s", err, dl.Path)
+		t.Fatalf("파일 읽기: %v (경로 %s)", err, dl.Path)
 	}
 	if !strings.Contains(string(body), "unkongnown,42") {
 		t.Errorf("내용이 다름: %q", body)

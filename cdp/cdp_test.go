@@ -265,7 +265,7 @@ func TestCallAfterCloseFailsFast(t *testing.T) {
 		t.Fatal("닫힌 연결에서 호출이 성공함")
 	}
 	if errors.Is(err, context.DeadlineExceeded) {
-		t.Error("매달렸다가 타임아웃됨 — 즉시 실패해야 함")
+		t.Error("매달렸다가 타임아웃됨. 즉시 실패해야 함")
 	}
 }
 

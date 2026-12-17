@@ -48,7 +48,7 @@ func TestPQSignaturesAreWhatCloseTheGap(t *testing.T) {
 		t.Fatalf("보정을 켰는데 불일치: %s", withPQ.JA4)
 	}
 	if withoutPQ.JA4 == want {
-		t.Error("보정을 껐는데도 일치 — 보정이 하는 일이 없습니다")
+		t.Error("보정을 껐는데도 일치합니다. 보정이 하는 일이 없습니다")
 	}
 	// 앞 두 구획은 보정과 무관하게 이미 같아야 합니다.
 	if pre(withoutPQ.JA4) != pre(want) {
@@ -80,7 +80,7 @@ func TestTrustAnchorIDsAreWhatCloseTheGap(t *testing.T) {
 		t.Fatalf("확장을 실었는데 불일치: %s", with.JA4)
 	}
 	if without.JA4 == want {
-		t.Error("확장을 뺐는데도 일치 — 확장이 하는 일이 없습니다")
+		t.Error("확장을 뺐는데도 일치합니다. 확장이 하는 일이 없습니다")
 	}
 	if !strings.HasPrefix(without.JA4, "t13d1516h2_") {
 		t.Errorf("확장을 뺀 첫 구획이 151 모양이 아님: %s", without.JA4)
@@ -89,7 +89,7 @@ func TestTrustAnchorIDsAreWhatCloseTheGap(t *testing.T) {
 		t.Errorf("JA4_r에 ca34가 없음: %s", with.JA4R)
 	}
 	// 본문은 Chrome 154.0.8037.98에서 잰 186바이트, 앞 2바이트는 목록 길이 184입니다.
-	// (152.0.7977.76은 206바이트였습니다 — major가 오르면 여기도 같이 옮깁니다.)
+	// (152.0.7977.76은 206바이트였습니다. major가 오르면 여기도 같이 옮깁니다.)
 	if len(trustAnchorIDs) != 186 || trustAnchorIDs[0] != 0x00 || trustAnchorIDs[1] != 0xb8 {
 		t.Errorf("trustAnchorIDs 본문이 잰 것과 다름: %d바이트", len(trustAnchorIDs))
 	}
@@ -195,7 +195,7 @@ func TestLargeBodySpansManyFrames(t *testing.T) {
 	defer resp.Body.Close()
 
 	if len(got) != size {
-		t.Fatalf("받은 크기 = %d, want %d — 흐름 제어에서 멈춘 것으로 보입니다",
+		t.Fatalf("받은 크기 = %d, want %d: 흐름 제어에서 멈춘 것으로 보입니다",
 			len(got), size)
 	}
 	if !bytes.Equal(got, want) {
@@ -317,7 +317,7 @@ func TestConnectionIsReused(t *testing.T) {
 	mu.Lock()
 	defer mu.Unlock()
 	if len(conns) != 1 {
-		t.Errorf("연결 %d개 — 돌려쓰지 않고 있습니다", len(conns))
+		t.Errorf("연결 %d개: 돌려쓰지 않고 있습니다", len(conns))
 	}
 }
 
@@ -373,7 +373,7 @@ func TestConcurrentRequestsShareOneConnection(t *testing.T) {
 //
 // 예전에는 h2로 협상되지 않으면 오류를 냈습니다. 조용히 떨어지면 1층
 // 지문이 달라진 채 성공한 척하게 되기 때문이었습니다. 지금은 h1에도
-// 제 지문이 있으므로 거부하지 않습니다 — 대신 실제로 h1 지문이
+// 제 지문이 있으므로 거부하지 않습니다. 대신 실제로 h1 지문이
 // 붙는지를 확인해야 합니다.
 //
 // 순서와 대소문자가 Chrome과 같은지는 TestEngineAMatchesChromeHTTP1이
@@ -409,7 +409,7 @@ func TestH1PathDoesNotDegradeSilently(t *testing.T) {
 		t.Errorf("프로토콜 = %q, want HTTP/1.1", proto)
 	}
 	if priority != "" {
-		t.Errorf("h1인데 Priority가 감: %q — h2 전용 헤더입니다", priority)
+		t.Errorf("h1인데 Priority가 감: %q. h2 전용 헤더입니다", priority)
 	}
 	if connection == "" {
 		t.Error("h1인데 Connection이 없음")
@@ -479,7 +479,7 @@ func truncBytes(b []byte) string {
 // TestEngineAMatchesGoldenExceptJS는 Engine A 캡처 전체를 골든과
 // 대조합니다.
 //
-// JS만 다를 수 있습니다 — Engine A는 브라우저 없는 경로라 2~4층이
+// JS만 다를 수 있습니다. Engine A는 브라우저 없는 경로라 2~4층이
 // 애초에 없습니다. 그 외에 하나라도 어긋나면 0·1층이 깨진 것입니다.
 //
 // 실제로 이 대조에서 두 개를 잡았습니다. Accept-Language와 Sec-Ch-Ua를

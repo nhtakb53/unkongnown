@@ -12,7 +12,7 @@ import (
 
 // 3층(CDP 프로토콜 지문) 프로브의 대조 실험입니다.
 //
-// 같은 브라우저로 같은 페이지를 두 번 엽니다. 차이는 단 하나 —
+// 같은 브라우저로 같은 페이지를 두 번 엽니다. 차이는 단 하나:
 // 페이지를 로드하기 전에 Runtime.enable을 호출했는가입니다.
 //
 //	음성 대조: Runtime.enable 없음 → 프로브가 false여야 함
@@ -33,7 +33,7 @@ func TestCDPProbeNegativeControl(t *testing.T) {
 	if fired := firedProbes(c); len(fired) > 0 {
 		t.Errorf("Runtime.enable을 켜지 않았는데 발동함: %v", fired)
 	}
-	t.Logf("음성 대조 통과 — 프로브 %d개 수집", len(c.JS.Probes))
+	t.Logf("음성 대조 통과: 프로브 %d개 수집", len(c.JS.Probes))
 }
 
 // TestCDPProbePositiveControl은 Runtime.enable을 켜고 몰았을 때 프로브가
@@ -57,11 +57,11 @@ func TestCDPProbePositiveControl(t *testing.T) {
 
 	fired := firedProbes(c)
 	if len(fired) == 0 {
-		t.Errorf("Runtime.enable을 켰는데 3층 프로브가 하나도 발동하지 않음 — "+
+		t.Errorf("Runtime.enable을 켰는데 3층 프로브가 하나도 발동하지 않음: "+
 			"프로브가 동작하지 않거나 V8이 부작용을 없앴을 수 있음 (%v)", cdpProbes)
 		return
 	}
-	t.Logf("양성 대조 통과 — 발동한 프로브: %v", fired)
+	t.Logf("양성 대조 통과. 발동한 프로브: %v", fired)
 }
 
 // TestCDPClientRejectsClosedConn은 연결이 닫힌 뒤의 호출이 조용히 매달리지
@@ -106,6 +106,6 @@ func TestCDPClientRejectsClosedConn(t *testing.T) {
 		t.Error("닫힌 연결에서 호출이 성공함")
 	}
 	if errors.Is(err, context.DeadlineExceeded) {
-		t.Error("닫힌 연결에서 매달렸다가 타임아웃됨 — 즉시 오류를 내야 함")
+		t.Error("닫힌 연결에서 매달렸다가 타임아웃됨: 즉시 오류를 내야 함")
 	}
 }

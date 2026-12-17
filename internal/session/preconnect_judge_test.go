@@ -24,7 +24,7 @@ func TestJudgePreconnect(t *testing.T) {
 			preconnectSkipped,
 		},
 		{
-			"러너에서 실제로 나온 세 판 — 갈리는 중",
+			"러너에서 실제로 나온 세 판: 갈리는 중",
 			[]preconnectRound{{1, 1, 2}, {1, 1, 1}, {1, 2, 1}},
 			preconnectNoisy,
 		},

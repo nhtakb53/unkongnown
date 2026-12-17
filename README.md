@@ -3,7 +3,8 @@
 [한국어](README.ko.md)
 
 > On the Internet, nobody knows you're a dog.
-> — Peter Steiner, *The New Yorker*, 1993
+>
+> Peter Steiner, *The New Yorker*, 1993
 
 The name is *unknown* with *kong* hidden inside. Kong is Dalkong, the dog behind
 this project.

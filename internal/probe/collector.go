@@ -29,7 +29,7 @@ type Collector struct {
 	Label string
 
 	// RequireJS가 참이면 JS 결과가 도착해야 캡처가 완성됩니다.
-	// 거짓이면 페이지 로드만으로 완성 처리합니다 — JS를 실행하지 않는
+	// 거짓이면 페이지 로드만으로 완성 처리합니다. JS를 실행하지 않는
 	// HTTP 클라이언트로 기준선을 뜰 때 씁니다.
 	RequireJS bool
 
@@ -187,7 +187,7 @@ func (c *Collector) take(token string) (*Capture, bool) {
 	return capture, true
 }
 
-// emit은 완성된 캡처를 내보냅니다. 아무도 기다리지 않으면 버립니다 —
+// emit은 완성된 캡처를 내보냅니다. 아무도 기다리지 않으면 버립니다.
 // probe 모드처럼 계속 도는 경우에 채널이 막히지 않게 하기 위해서입니다.
 func (c *Collector) emit(capture *Capture) {
 	select {

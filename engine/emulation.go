@@ -182,7 +182,7 @@ func cleanHeadlessUA(ctx context.Context, execPath string) (string, error) {
 
 // SetViewport는 화면 기하를 실행 중에 바꿉니다.
 //
-// 반응형 화면을 검증할 때 씁니다 — 같은 페이지를 좁은 폭과 넓은 폭에서
+// 반응형 화면을 검증할 때 씁니다. 같은 페이지를 좁은 폭과 넓은 폭에서
 // 각각 보는 식입니다.
 //
 //	s.SetViewport(ctx, engine.Viewport{Width: 390, Height: 844})
@@ -207,7 +207,7 @@ func (s *Session) SetViewport(ctx context.Context, vp Viewport) error {
 	// 페이지가 새 크기를 실제로 볼 때까지 기다립니다.
 	//
 	// CDP 호출은 곧바로 돌아오지만 재배치는 그 뒤에 일어납니다. 그
-	// 사이에 innerWidth를 읽으면 옛 값이 나옵니다 — 느린 기계일수록
+	// 사이에 innerWidth를 읽으면 옛 값이 나옵니다. 느린 기계일수록
 	// 그 틈이 큽니다.
 	if !settleViewport(ctx, s.opts.pollInterval(), s.readViewport,
 		func(w, h int) bool { return w == vp.Width && h == vp.Height }) {
@@ -259,7 +259,7 @@ func (s *Session) readViewport(ctx context.Context) (w, h int, err error) {
 // settleViewport는 페이지가 보는 크기가 ok를 만족할 때까지 되묻습니다.
 //
 // 만족하면 참, 시간이 다하면 거짓입니다. 읽기 실패는 실패로 보지 않고
-// 다시 시도합니다 — 재배치 중에는 잠깐 못 읽을 수 있습니다.
+// 다시 시도합니다. 재배치 중에는 잠깐 못 읽을 수 있습니다.
 //
 // read를 함수로 받는 것은 브라우저 없이 재기 위해서입니다.
 func settleViewport(ctx context.Context, poll time.Duration,
@@ -277,7 +277,7 @@ func settleViewport(ctx context.Context, poll time.Duration,
 }
 
 // applyViewport는 기동 시 설정을 겁니다. Viewport가 nil이면 아무것도 하지
-// 않습니다 — 실제 값을 덮어쓰는 것이 항상 이득은 아니기 때문입니다.
+// 않습니다. 실제 값을 덮어쓰는 것이 항상 이득은 아니기 때문입니다.
 func (s *Session) applyViewport(ctx context.Context) error {
 	return s.setViewport(ctx, s.opts.Viewport)
 }

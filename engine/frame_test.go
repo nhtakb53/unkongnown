@@ -152,7 +152,7 @@ func TestFrameIsolationFromParent(t *testing.T) {
 		t.Errorf("부모 title = %q", parentTitle)
 	}
 	if frameTitle != "inner" {
-		t.Errorf("프레임 title = %q — 부모 컨텍스트에서 평가된 것으로 보임", frameTitle)
+		t.Errorf("프레임 title = %q: 부모 컨텍스트에서 평가된 것으로 보임", frameTitle)
 	}
 }
 

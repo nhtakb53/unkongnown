@@ -205,7 +205,7 @@
 
   document.getElementById("target").addEventListener("click", () => {
     clicked = true;
-    status.textContent = "버튼 눌림 — 이제 입력란에 글자를 치세요.";
+    status.textContent = "버튼 눌림. 이제 입력란에 글자를 치세요.";
   });
 
   // 입력이 끝났다고 판단하기까지 기다리는 시간.
@@ -244,7 +244,7 @@
         body: JSON.stringify({ token: cfg.token, probes, errors: {} }),
       });
       if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
-      status.textContent = `기록 완료 — 지표 ${Object.keys(probes).length}개. 이 탭은 닫아도 됩니다.`;
+      status.textContent = `기록 완료. 지표 ${Object.keys(probes).length}개. 이 탭은 닫아도 됩니다.`;
       status.className = "done";
     } catch (e) {
       status.textContent = `전송 실패: ${e}`;

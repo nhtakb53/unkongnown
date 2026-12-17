@@ -116,7 +116,7 @@ func TestParseProxy(t *testing.T) {
 	}
 
 	if u, err := parseProxy(""); u != nil || err != nil {
-		t.Errorf("빈 문자열 = %v, %v — 프록시 없음이어야 합니다", u, err)
+		t.Errorf("빈 문자열 = %v, %v: 프록시 없음이어야 합니다", u, err)
 	}
 
 	// 못 하는 것은 못 한다고 해야 합니다. 조용히 무시하면 프록시를 안
@@ -164,7 +164,7 @@ func TestProxyCarriesRequest(t *testing.T) {
 }
 
 // TestProxyPreservesTLSFingerprint는 프록시를 타도 0층 지문이 우리
-// 것인지 봅니다. 이것이 CONNECT를 쓰는 이유입니다 — 프록시가 TLS를
+// 것인지 봅니다. 이것이 CONNECT를 쓰는 이유입니다. 프록시가 TLS를
 // 다시 맺으면 대상이 보는 ClientHello가 프록시 것이 됩니다.
 func TestProxyPreservesTLSFingerprint(t *testing.T) {
 	want, _ := goldenJA4(t)
@@ -238,7 +238,7 @@ func TestProxyAuth(t *testing.T) {
 	// 자격 증명과 함께 → 성공해야 합니다.
 	//
 	// URL을 손으로 이어 붙이면 안 됩니다. 한글 같은 문자는 net/url이
-	// "invalid userinfo"로 거부합니다 — 실제로 그랬습니다.
+	// "invalid userinfo"로 거부합니다. 실제로 그랬습니다.
 	pu := url.URL{Scheme: "http", User: url.UserPassword("사용자", "암호"), Host: p.addr()}
 	good := New(Options{
 		InsecureSkipVerify: true,
@@ -282,7 +282,7 @@ func TestBadProxyFailsAtRequest(t *testing.T) {
 
 	_, err := c.Get(t.Context(), srv)
 	if err == nil {
-		t.Fatal("지원하지 않는 프록시인데 성공함 — 직접 나갔을 수 있습니다")
+		t.Fatal("지원하지 않는 프록시인데 성공했습니다. 직접 나갔을 수 있습니다")
 	}
 	if !strings.Contains(err.Error(), "SOCKS5") {
 		t.Errorf("무엇이 문제인지 안 밝힘: %v", err)
@@ -340,7 +340,7 @@ func TestProxyThatPipelinesIsRejected(t *testing.T) {
 		//
 		// 나눠 쓰면 두 조각으로 도착할 수 있고, 그러면 우리 쪽이 응답을
 		// 다 읽는 시점에 덧붙은 바이트가 아직 안 와 있습니다. 검사는
-		// 멀쩡한데 시험만 실패합니다 — macOS에서는 합쳐져서 통과하고
+		// 멀쩡한데 시험만 실패합니다. macOS에서는 합쳐져서 통과하고
 		// 리눅스 러너에서는 갈라져서 실패했습니다.
 		fmt.Fprint(c, "HTTP/1.1 200 Connection established\r\n\r\n덧붙은 바이트")
 		time.Sleep(500 * time.Millisecond)

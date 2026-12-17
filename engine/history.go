@@ -42,7 +42,7 @@ var ErrNoHistory = errors.New("engine: 그 방향으로 갈 기록이 없습니�
 
 // Back은 방문 기록에서 뒤로 갑니다.
 //
-// 로드가 끝날 때까지 기다립니다. 더 뒤가 없으면 ErrNoHistory입니다 —
+// 로드가 끝날 때까지 기다립니다. 더 뒤가 없으면 ErrNoHistory입니다.
 // 조용히 아무것도 안 하면 다음 검증이 엉뚱한 페이지를 보게 됩니다.
 func (s *Session) Back(ctx context.Context) error { return s.goHistory(ctx, -1, "뒤로") }
 

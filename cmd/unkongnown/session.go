@@ -23,7 +23,7 @@ import (
 // cmdSession은 세션 축을 잽니다.
 //
 // 0~4층은 요청 하나의 지문을 봅니다. 이 명령은 요청들 사이의 관계를
-// 봅니다 — 얼마나 빨리 넘어가는가, 연결을 돌려쓰는가, 페이지가 참조하는
+// 봅니다: 얼마나 빨리 넘어가는가, 연결을 돌려쓰는가, 페이지가 참조하는
 // 것을 실제로 받아가는가.
 //
 //	unkongnown session -open   -o testdata/golden/session/human-01.json
@@ -159,7 +159,7 @@ func connIDFromRequest(r *http.Request) int {
 
 // driveFlow는 우리 엔진으로 흐름을 밟습니다.
 //
-// 사람이 하는 것과 같은 조작만 씁니다 — 링크를 클릭하고, 칸을 채우고,
+// 사람이 하는 것과 같은 조작만 씁니다. 링크를 클릭하고 칸을 채우고
 // 버튼을 누릅니다. 주소로 바로 뛰면 이동 흐름이 진짜가 아닙니다.
 func driveFlow(ctx context.Context, url string, headful, think bool) error {
 	s, err := engine.Open(ctx, engine.Options{

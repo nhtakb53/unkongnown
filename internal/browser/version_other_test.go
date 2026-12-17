@@ -11,7 +11,7 @@ import "testing"
 func TestVersionFromBinaryIsNotUsedHere(t *testing.T) {
 	v, err := versionFromBinary("/아무거나")
 	if err == nil {
-		t.Errorf("오류를 안 돌려줍니다 — DetectVersion이 빈 값을 믿게 됩니다: %+v", v)
+		t.Errorf("오류를 안 돌려줍니다. DetectVersion이 빈 값을 믿게 됩니다: %+v", v)
 	}
 	if v.Full != "" || v.Major != 0 {
 		t.Errorf("빈 값이 아닙니다: %+v", v)

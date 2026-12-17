@@ -35,7 +35,7 @@ type Network struct {
 	// ConnID는 이 서버가 받은 연결의 일련번호입니다(1부터).
 	//
 	// 요청을 연결에 귀속시키려면 필요합니다. 연결 재사용은 세션 축의
-	// 신호입니다 — 진짜 브라우저는 연결을 풀에 넣고 돌려쓰지만, 소박한
+	// 신호입니다. 진짜 브라우저는 연결을 풀에 넣고 돌려쓰지만, 소박한
 	// HTTP 클라이언트는 요청마다 새로 맺는 일이 흔합니다.
 	ConnID int `json:"conn_id"`
 }
@@ -210,7 +210,7 @@ func (s *Server) handleConn(tc *tap.Conn) {
 		// 페이지 한 번 여는 데 브라우저는 연결을 여럿 엽니다. 티켓을
 		// 주면 두 번째부터 그 티켓으로 재개를 제안하고, 제안하는
 		// ClientHello에는 확장이 하나 더 붙습니다. 서버가 실제로 받아
-		// 주는지는 상관없습니다 — 지문은 ClientHello에서 나옵니다.
+		// 주는지는 상관없습니다. 지문은 ClientHello에서 나옵니다.
 		// 실측에서 이렇게 갈렸습니다.
 		//
 		//	연결 1  t13d1516h2_8daaf6152771_806a8c22fdea   전체 핸드셰이크
@@ -274,7 +274,7 @@ func (s *Server) handleConn(tc *tap.Conn) {
 		return
 	}
 	// h1도 도청합니다. 헤더 순서와 대소문자가 지문인데, 그것은 평문
-	// 바이트에만 있습니다 — http.Request의 맵은 순서를 잃습니다.
+	// 바이트에만 있습니다. http.Request의 맵은 순서를 잃습니다.
 	//
 	// tlsTap으로 감싸야 합니다. tap.Conn만 넘기면 http.Server가
 	// ConnectionState를 못 찾아 r.TLS가 nil이 됩니다.

@@ -47,7 +47,7 @@ func TestChromePathForPicksOwnPlatform(t *testing.T) {
 
 func TestChromePathForFallsBackAndSaysSo(t *testing.T) {
 	// 리눅스 기준선이 아직 없습니다. 비교를 건너뛰면 그 플랫폼에서는
-	// 아무것도 검증되지 않으므로 물러섭니다 — 다만 조용히는 아닙니다.
+	// 아무것도 검증되지 않으므로 물러섭니다. 다만 조용히는 아닙니다.
 	dir := t.TempDir()
 	mustTouch(t, filepath.Join(dir, "chrome-154-darwin.json"))
 

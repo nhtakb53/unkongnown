@@ -44,7 +44,7 @@ func TestDoCallsOnceWhenItWorks(t *testing.T) {
 		func(error) { notes++ },
 	)
 	if err != nil || calls != 1 || notes != 0 {
-		t.Errorf("err=%v calls=%d notes=%d — 한 번만 걸고 조용해야 합니다", err, calls, notes)
+		t.Errorf("err=%v calls=%d notes=%d: 한 번만 걸고 조용해야 합니다", err, calls, notes)
 	}
 }
 
@@ -64,7 +64,7 @@ func TestDoTriesAgainAndSaysSo(t *testing.T) {
 		t.Errorf("두 번째에 됐는데 오류: %v", err)
 	}
 	if calls != 2 {
-		t.Errorf("%d번 걸었습니다 — 한 번 더 걸어야 합니다", calls)
+		t.Errorf("%d번 걸었습니다. 한 번 더 걸어야 합니다", calls)
 	}
 	if notes != 1 {
 		t.Errorf("다시 걸었다는 사실을 안 남겼습니다 (notes=%d)", notes)
@@ -82,7 +82,7 @@ func TestDoDoesNotRetryRealFailures(t *testing.T) {
 		t.Errorf("오류를 그대로 안 돌려줍니다: %v", err)
 	}
 	if calls != 1 || notes != 0 {
-		t.Errorf("calls=%d notes=%d — 진짜 실패는 한 번만 걸어야 합니다", calls, notes)
+		t.Errorf("calls=%d notes=%d: 진짜 실패는 한 번만 걸어야 합니다", calls, notes)
 	}
 }
 
@@ -101,6 +101,6 @@ func TestDoGivesUpAfterTwo(t *testing.T) {
 		t.Fatal("두 번 다 실패했는데 성공이라고 합니다")
 	}
 	if calls != 2 {
-		t.Errorf("%d번 걸었습니다 — 두 번에서 멈춰야 합니다", calls)
+		t.Errorf("%d번 걸었습니다. 두 번에서 멈춰야 합니다", calls)
 	}
 }

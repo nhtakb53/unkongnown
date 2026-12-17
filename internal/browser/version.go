@@ -14,7 +14,7 @@ import (
 // # 왜 필요한가
 //
 // 골든은 특정 Chrome 버전에서 뜬 것입니다. Chrome이 올라가면 TLS 확장이
-// 늘거나 HTTP/2 설정이 바뀌어 지문이 달라집니다 — 실제로 Chrome 151은
+// 늘거나 HTTP/2 설정이 바뀌어 지문이 달라집니다. 실제로 Chrome 151은
 // 151 이전에 없던 ML-DSA 서명 알고리즘을 보냅니다.
 //
 // 그런데 지금은 그것을 알아챌 방법이 없습니다. Chrome이 조용히 올라간
@@ -116,7 +116,7 @@ func ParseVersion(s string) (Version, error) {
 }
 
 // leadingNumber는 "151.0.7922.138"에서 151을 뽑습니다.
-// 점이 없는 순수 숫자는 버전이 아니라고 봅니다 — 제품 이름에 섞인
+// 점이 없는 순수 숫자는 버전이 아니라고 봅니다. 제품 이름에 섞인
 // 숫자를 버전으로 오인하면 엉뚱한 값이 기록됩니다.
 func leadingNumber(s string) (int, bool) {
 	dot := strings.IndexByte(s, '.')

@@ -76,7 +76,7 @@ func TestH1ReusesConnection(t *testing.T) {
 	mu.Lock()
 	defer mu.Unlock()
 	if len(conns) != 1 {
-		t.Errorf("연결 %d개 — h1에서 돌려쓰지 않고 있습니다", len(conns))
+		t.Errorf("연결 %d개: h1에서 돌려쓰지 않고 있습니다", len(conns))
 	}
 }
 
@@ -85,7 +85,7 @@ func TestH1ReusesConnection(t *testing.T) {
 //
 // 남은 본문을 비우지 않으면 다음 응답이 앞 본문의 나머지부터 읽어
 // 깨집니다. 그때 재시도가 새 연결로 살려 주긴 하지만, 그러면 요청마다
-// 연결이 하나씩 늘어납니다 — 세션 축에서 바로 티가 나는 모양입니다.
+// 연결이 하나씩 늘어납니다. 세션 축에서 바로 티가 나는 모양입니다.
 //
 // 그래서 "다음 요청이 성공하는가"로는 부족하고 연결 수를 세야 합니다.
 func TestH1DrainsBodyBeforeReuse(t *testing.T) {
@@ -122,13 +122,13 @@ func TestH1DrainsBodyBeforeReuse(t *testing.T) {
 	defer resp.Body.Close()
 	b, _ := io.ReadAll(resp.Body)
 	if string(b) != "작음" {
-		t.Errorf("본문 = %q — 앞 응답의 나머지가 섞였습니다", truncBytes(b))
+		t.Errorf("본문 = %q: 앞 응답의 나머지가 섞였습니다", truncBytes(b))
 	}
 
 	mu.Lock()
 	defer mu.Unlock()
 	if len(conns) != 1 {
-		t.Errorf("연결 %d개 — 본문을 안 비워서 연결을 버리고 있습니다", len(conns))
+		t.Errorf("연결 %d개: 본문을 안 비워서 연결을 버리고 있습니다", len(conns))
 	}
 }
 
@@ -188,7 +188,7 @@ func TestH1Decompresses(t *testing.T) {
 	defer resp.Body.Close()
 	b, _ := io.ReadAll(resp.Body)
 	if string(b) != plain {
-		t.Errorf("본문 = %q — h1에서 압축이 안 풀립니다", truncBytes(b))
+		t.Errorf("본문 = %q: h1에서 압축이 안 풀립니다", truncBytes(b))
 	}
 }
 
@@ -267,7 +267,7 @@ func TestH1CookiesAndReferer(t *testing.T) {
 		t.Error("h1인데 Connection이 없음")
 	}
 	if rows[0].priority != "" {
-		t.Errorf("h1인데 Priority가 감: %q — h2 전용 헤더입니다", rows[0].priority)
+		t.Errorf("h1인데 Priority가 감: %q. h2 전용 헤더입니다", rows[0].priority)
 	}
 }
 
@@ -302,7 +302,7 @@ func TestH1DropsConnectionOnLargeAbandonedBody(t *testing.T) {
 	mu.Lock()
 	defer mu.Unlock()
 	if len(conns) < 3 {
-		t.Errorf("연결 %d개 — 큰 본문을 비우며 연결을 붙들고 있습니다", len(conns))
+		t.Errorf("연결 %d개: 큰 본문을 비우며 연결을 붙들고 있습니다", len(conns))
 	}
 }
 
@@ -335,6 +335,6 @@ func TestH1KeepsConnectionOnFullRead(t *testing.T) {
 	mu.Lock()
 	defer mu.Unlock()
 	if len(conns) != 1 {
-		t.Errorf("연결 %d개 — 다 읽었는데 연결을 버렸습니다", len(conns))
+		t.Errorf("연결 %d개: 다 읽었는데 연결을 버렸습니다", len(conns))
 	}
 }

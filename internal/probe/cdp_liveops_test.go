@@ -40,7 +40,7 @@ func TestLiveEvaluateStaysQuiet(t *testing.T) {
 
 	// 그 뒤에 다시 재봅니다.
 	if s.evalBool(t, probeExpression, 0) {
-		t.Error("Runtime.evaluate를 반복한 뒤 프로브가 발동함 — " +
+		t.Error("Runtime.evaluate를 반복한 뒤 프로브가 발동함: " +
 			"evaluate가 인스펙터를 켠다는 뜻이며 우회 경로가 무효화됨")
 		return
 	}
@@ -132,7 +132,7 @@ func TestLiveIsolatedWorldIsInvisible(t *testing.T) {
 	}
 	// 주 컨텍스트에서는 안 보여야 합니다.
 	if s.evalBool(t, "typeof globalThis.__wk_secret !== 'undefined'", 0) {
-		t.Error("격리 세계에 남긴 값이 페이지에서 보임 — 격리가 동작하지 않음")
+		t.Error("격리 세계에 남긴 값이 페이지에서 보임: 격리가 동작하지 않음")
 		return
 	}
 	t.Log("격리 세계의 전역이 페이지에서 보이지 않음")
@@ -183,7 +183,7 @@ func TestLiveRuntimeEnableIsDetected(t *testing.T) {
 		t.Error("살아있는 페이지에서 Runtime.enable을 켰는데 프로브가 발동하지 않음")
 		return
 	}
-	t.Log("Runtime.enable을 켠 즉시 3층 프로브 발동 — 프로브가 살아 있음이 확인됨")
+	t.Log("Runtime.enable을 켠 즉시 3층 프로브 발동: 프로브가 살아 있음이 확인됨")
 }
 
 // enableAll은 여러 도메인을 한 번에 켜는 setup을 만듭니다.

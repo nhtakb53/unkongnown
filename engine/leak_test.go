@@ -56,7 +56,7 @@ func TestNoGoroutineLeakAfterClose(t *testing.T) {
 	if grew := after - before; grew >= rounds {
 		buf := make([]byte, 1<<18)
 		n := runtime.Stack(buf, true)
-		t.Errorf("반복 %d회에 goroutine이 %d개 늘어남 — 세션당 누수로 보임\n%s",
+		t.Errorf("반복 %d회에 goroutine이 %d개 늘어남: 세션당 누수로 보임\n%s",
 			rounds, grew, buf[:n])
 	}
 }

@@ -17,13 +17,13 @@ import (
 
 // criticalPrefixes는 자동화 여부를 드러내는 항목들입니다.
 var criticalPrefixes = []string{
-	"tls.",                    // 0층 — 실제 Chrome 바이너리를 쓰므로 같아야 함
+	"tls.",                    // 0층: 실제 Chrome 바이너리를 쓰므로 같아야 함
 	"h2.",                     // 0층
-	"js.cdp.",                 // 3층 — CDP 프로토콜 흔적
-	"js.automation.",          // 2층 — 자동화 도구 전역
+	"js.cdp.",                 // 3층: CDP 프로토콜 흔적
+	"js.automation.",          // 2층: 자동화 도구 전역
 	"js.navigator.webdriver",  // 2층
-	"js.webdriver.descriptor", // 2층 — 셰임으로 덮었는지
-	"js.native.",              // 2층 — 네이티브 함수가 덮어써졌는지
+	"js.webdriver.descriptor", // 2층: 셰임으로 덮었는지
+	"js.native.",              // 2층: 네이티브 함수가 덮어써졌는지
 	"js.webgl.get_parameter_native",
 	"js.canvas.to_data_url_native",
 }
@@ -220,7 +220,7 @@ func TestHeadlessUAFixKeepsClientHints(t *testing.T) {
 
 	// 힌트가 살아 있어야 합니다.
 	if got := c.JS.Value("navigator.ua_data_brands"); got == "[]" || got == "" {
-		t.Error("클라이언트 힌트 브랜드가 비었음 — UA만 고치고 힌트를 잃음")
+		t.Error("클라이언트 힌트 브랜드가 비었음: UA만 고치고 힌트를 잃음")
 	}
 	if got := c.JS.Value("navigator.ua_data_platform"); got == "" || got == "null" {
 		t.Errorf("ua_data_platform이 비었음: %q", got)
@@ -232,6 +232,6 @@ func TestHeadlessUAFixKeepsClientHints(t *testing.T) {
 	// 대조군: 교정을 끄면 헤드리스 표시가 남아 있어야 합니다.
 	off := captureWith(t, "UA 교정 끔", Options{Headless: true, NoUserAgentFix: true})
 	if !strings.Contains(off.HTTP.UserAgent, "Headless") {
-		t.Error("대조군에 헤드리스 표시가 없음 — 이 검사가 아무것도 증명하지 못함")
+		t.Error("대조군에 헤드리스 표시가 없음: 이 검사가 아무것도 증명하지 못함")
 	}
 }

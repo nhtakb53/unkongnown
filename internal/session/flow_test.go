@@ -61,7 +61,7 @@ func TestFlowPagesLinkTogether(t *testing.T) {
 			t.Errorf("%s 상태 %d", s.path, resp.StatusCode)
 		}
 		if !strings.Contains(string(body), s.mustContain) {
-			t.Errorf("%s에 %q가 없음 — 흐름이 끊김", s.path, s.mustContain)
+			t.Errorf("%s에 %q가 없음: 흐름이 끊김", s.path, s.mustContain)
 		}
 	}
 }
@@ -107,7 +107,7 @@ func TestFlowAssetsRevalidate(t *testing.T) {
 	first := get(t, c, url+"/s/app.css", nil)
 	etag := first.Header.Get("ETag")
 	if etag == "" {
-		t.Fatal("ETag가 없음 — 재검증을 관측할 수 없습니다")
+		t.Fatal("ETag가 없음: 재검증을 관측할 수 없습니다")
 	}
 	if first.StatusCode != 200 {
 		t.Errorf("첫 요청 상태 = %d", first.StatusCode)
@@ -231,7 +231,7 @@ func TestFlowRecordsThroughRecorder(t *testing.T) {
 //
 // 정적 대기가 보장하는 것은 "간격이 settle보다 짧게 이어지는 동안은
 // 계속 기다린다"입니다. settle보다 긴 침묵 뒤에 오는 것은 원리상 못
-// 기다립니다 — 끝난 것과 구분할 방법이 없습니다.
+// 기다립니다. 끝난 것과 구분할 방법이 없습니다.
 func TestWaitQuietFollowsTrailingRequests(t *testing.T) {
 	f, url := newFlowServer(t)
 	c := &http.Client{Timeout: 5 * time.Second}
@@ -258,11 +258,11 @@ func TestWaitQuietFollowsTrailingRequests(t *testing.T) {
 	took := time.Since(start)
 
 	if n := len(f.Recorder().Hits()); n != 4 {
-		t.Errorf("요청 %d건, want 4 — 꼬리를 놓쳤습니다", n)
+		t.Errorf("요청 %d건, want 4: 꼬리를 놓쳤습니다", n)
 	}
 	// 고정 대기였다면 settle에서 끊겼을 것입니다.
 	if took < settle {
-		t.Errorf("%v 만에 끝남 — 기다리지 않았습니다", took)
+		t.Errorf("%v 만에 끝남: 기다리지 않았습니다", took)
 	}
 	t.Logf("꼬리를 따라가느라 %v 기다림 (고정이었다면 %v)", took, settle)
 }

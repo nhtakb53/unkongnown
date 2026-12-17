@@ -33,7 +33,7 @@ func TestParseKeepsOrderAndCasing(t *testing.T) {
 }
 
 // TestParsePreservesExactCasing은 대소문자를 그대로 두는지 봅니다.
-// h1에서는 그것 자체가 지문입니다 — h2는 소문자로 강제되어 이 축이 없습니다.
+// h1에서는 그것 자체가 지문입니다. h2는 소문자로 강제되어 이 축이 없습니다.
 func TestParsePreservesExactCasing(t *testing.T) {
 	fp, err := Parse(req(
 		"GET / HTTP/1.1",

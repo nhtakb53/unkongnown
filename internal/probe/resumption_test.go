@@ -19,7 +19,7 @@ import (
 // 페이지 한 번 여는 데 브라우저는 연결을 여럿 엽니다. 서버가 세션 티켓을
 // 주면 두 번째부터 그 티켓으로 재개를 제안하고, 제안하는 ClientHello에는
 // 확장이 하나 더 붙어 JA4가 달라집니다. 서버가 실제로 받아 주는지와는
-// 무관합니다 — 지문은 ClientHello에서 나오기 때문입니다.
+// 무관합니다. 지문은 ClientHello에서 나오기 때문입니다.
 //
 //	연결 1  t13d1516h2_8daaf6152771_806a8c22fdea   전체 핸드셰이크
 //	연결 2  t13d1517h2_8daaf6152771_a87ad97598a9   재개 제안
@@ -37,7 +37,7 @@ func TestProbeServerIssuesNoSessionTickets(t *testing.T) {
 	// ConnectionState().DidResume으로는 못 잡습니다. 서버가 연결마다
 	// tls.Config를 새로 만들고 Go는 Config마다 티켓 키를 새로 뽑으므로,
 	// 1번이 준 티켓을 2번이 풀지 못해 재개가 애초에 성립하지 않습니다.
-	// 그런데도 ClientHello는 달라집니다 — 클라이언트가 재개를 제안하는
+	// 그런데도 ClientHello는 달라집니다. 클라이언트가 재개를 제안하는
 	// 것만으로 확장이 하나 붙기 때문입니다. 막아야 할 것은 성립한 재개가
 	// 아니라 티켓 발급 자체입니다.
 	counter := &ticketCounter{inner: tls.NewLRUClientSessionCache(8)}
@@ -51,7 +51,7 @@ func TestProbeServerIssuesNoSessionTickets(t *testing.T) {
 	}
 
 	if n := counter.n.Load(); n != 0 {
-		t.Errorf("세션 티켓을 %d장 받았습니다 — 서버가 발급하고 있습니다", n)
+		t.Errorf("세션 티켓을 %d장 받았습니다. 서버가 발급하고 있습니다", n)
 	}
 }
 
@@ -72,7 +72,7 @@ func (c *ticketCounter) Get(key string) (*tls.ClientSessionState, bool) {
 
 func TestJA4IsTheSameOnEveryConnection(t *testing.T) {
 	// 앞의 시험은 서버 쪽 상태를 봅니다. 이쪽은 계측기가 실제로 내놓는
-	// 값을 봅니다 — 우리가 지키려는 것이 그쪽입니다.
+	// 값을 봅니다. 우리가 지키려는 것이 그쪽입니다.
 	rec := &ja4Recorder{}
 	addr, _ := startBareProbeServer(t, slog.New(rec))
 	cfg := resumingClient()
@@ -85,14 +85,14 @@ func TestJA4IsTheSameOnEveryConnection(t *testing.T) {
 	// 서버는 핸드셰이크가 끝난 뒤에 기록하므로 잠시 기다립니다.
 	seen := rec.waitFor(t, conns, 5*time.Second)
 	if u := unique(seen); len(u) != 1 {
-		t.Errorf("연결마다 JA4가 다릅니다 — 계측기가 흔들립니다:\n  %q", u)
+		t.Errorf("연결마다 JA4가 다릅니다. 계측기가 흔들립니다:\n  %q", u)
 	}
 }
 
 // resumingClient는 재개할 수 있는 클라이언트 설정입니다.
 //
 // 세션 캐시를 공유해야 두 번째 연결이 첫 번째의 티켓을 씁니다.
-// h1로 붙습니다 — 아래 speak가 평문 요청 한 줄로 응답을 받아내려면
+// h1로 붙습니다. 아래 speak가 평문 요청 한 줄로 응답을 받아내려면
 // h2 프레이밍이 없는 쪽이 간단합니다.
 func resumingClient() *tls.Config {
 	return &tls.Config{
@@ -111,7 +111,7 @@ func resumingClient() *tls.Config {
 // NewSessionTicket은 핸드셰이크가 끝난 *뒤에* 따로 오고, 클라이언트는
 // 레코드를 읽어야 그것을 받아 캐시에 넣기 때문입니다.
 //
-// 처음에 그것을 빠뜨렸더니 시험이 거짓으로 통과했습니다 — 티켓을 도로
+// 처음에 그것을 빠뜨렸더니 시험이 거짓으로 통과했습니다. 티켓을 도로
 // 켜도 초록이었습니다. 고장 주입이 아니었으면 몰랐을 것입니다.
 func speak(t *testing.T, addr string, cfg *tls.Config) {
 	t.Helper()

@@ -80,7 +80,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprint(os.Stderr, `unkongnown — 브라우저 지문 계측 하네스
+	fmt.Fprint(os.Stderr, `unkongnown: 브라우저 지문 계측 하네스
 
 사용법:
   unkongnown probe [-addr ADDR]
@@ -104,7 +104,7 @@ func usage() {
         행동은 매번 다르므로 단일 비교가 아니라 범위 판정입니다.
 
   unkongnown session -o FILE [-open|-engine|-self] [-think] [-label NAME]
-        세션 축을 잽니다 — 요청 하나가 아니라 요청들 사이의 관계.
+        요청 하나가 아니라 요청들 사이의 관계인 세션 축을 잽니다.
         작은 다단계 흐름(목록→상세→입력→완료)을 서빙하고 기록합니다.
           -open     사람이 브라우저에서 밟습니다 (기준선용)
           -engine   엔진이 밟습니다  -think를 주면 단계 사이에 쉽니다
@@ -389,7 +389,7 @@ func cmdDiff(args []string) error {
 	d := golden.Compare(want, got)
 	d.Write(os.Stdout, *all)
 
-	// 불일치가 있으면 종료 코드 1 — CI에서 회귀 테스트로 쓸 수 있게.
+	// CI에서 회귀 테스트로 쓸 수 있게 불일치가 있으면 종료 코드 1.
 	if !d.Equal() {
 		os.Exit(1)
 	}
@@ -576,7 +576,7 @@ func engineVisit(url string, o engineVisitOpts) (func(), error) {
 
 // behaviorInteraction은 행동 계측 페이지가 요구하는 조작을 수행합니다.
 //
-// 사람이 하는 것과 같은 순서입니다 — 버튼을 누르고 입력란에 칩니다.
+// 사람이 하는 것과 같은 순서입니다. 버튼을 누르고 입력란에 칩니다.
 // 페이지는 입력이 멎고 잠시 지나면 스스로 결과를 전송합니다.
 func behaviorInteraction(ctx context.Context, s *engine.Session) error {
 	// 첫 클릭 전에는 쉬지 않습니다. 사람 표본에서 첫 클릭까지의 이동이

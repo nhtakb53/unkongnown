@@ -137,7 +137,7 @@ func TestJudgeWithOneHumanSampleDoesNotPretend(t *testing.T) {
 		t.Fatalf("Judge: %v", err)
 	}
 	if n := j.Outliers(); n != 0 {
-		t.Errorf("표본 하나로 %d개를 벗어났다고 판정함 — 근거가 없습니다", n)
+		t.Errorf("표본 하나로 %d개를 벗어났다고 판정함: 근거가 없습니다", n)
 	}
 
 	var b strings.Builder
@@ -227,7 +227,7 @@ func TestLoadSamplesReadsDirectory(t *testing.T) {
 	}
 	// 라벨 순서로 고정돼야 합니다. 파일 이름 순이면 "B둘째"가 먼저 옵니다.
 	if got[0].Label != "A첫째" || got[1].Label != "B둘째" {
-		t.Errorf("순서 = %s, %s — 라벨 순이 아닙니다", got[0].Label, got[1].Label)
+		t.Errorf("순서 = %s, %s: 라벨 순이 아닙니다", got[0].Label, got[1].Label)
 	}
 }
 
@@ -271,7 +271,7 @@ func axisFailed(j *Judgement, name string) bool {
 // 무엇을 재는지 알고 나면 벗어난 것이 문제가 아닌 항목이 있습니다.
 // 그것을 계속 벗어났다고 세면 판정이 늘 빨갛고 진짜 문제가 묻힙니다.
 func TestNotedAxesAreNotCountedAsOutliers(t *testing.T) {
-	// 사람은 항상 연결 1개, 대상은 3개 — 크게 벗어납니다.
+	// 사람은 항상 연결 1개, 대상은 3개라서 크게 벗어납니다.
 	one := func(gaps ...int) []Hit {
 		hits := walk(gaps...)
 		for i := range hits {
@@ -318,7 +318,7 @@ func TestNotedAxesAreNotCountedAsOutliers(t *testing.T) {
 
 	// 그런데 벗어난 것으로 세면 안 됩니다.
 	if j.Outliers() != 0 {
-		t.Errorf("벗어난 항목 %d개 — 원인을 아는 항목을 세고 있습니다", j.Outliers())
+		t.Errorf("벗어난 항목 %d개: 원인을 아는 항목을 세고 있습니다", j.Outliers())
 	}
 	if j.Noted() == 0 {
 		t.Error("주석 처리된 항목이 0개")
@@ -355,7 +355,7 @@ func TestUnexplainedAxisStillCounts(t *testing.T) {
 		cap("사람2", walk(0, 1050, 1000)),
 		cap("사람3", walk(0, 950, 1000)),
 	}
-	// 생각시간이 스무 배 — 주석이 없는 항목입니다.
+	// 생각시간이 스무 배입니다. 주석이 없는 항목입니다.
 	targets := []*Capture{cap("느림", walk(0, 20000, 20000))}
 
 	j, err := Judge(humans, targets)
@@ -370,7 +370,7 @@ func TestUnexplainedAxisStillCounts(t *testing.T) {
 	}
 	for _, a := range j.Axes {
 		if a.Name == "이동 간 생각시간" && a.Note != "" {
-			t.Errorf("생각시간에 주석이 붙음: %q — 남발하면 안 됩니다", a.Note)
+			t.Errorf("생각시간에 주석이 붙음: %q. 남발하면 안 됩니다", a.Note)
 		}
 	}
 }

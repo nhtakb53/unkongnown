@@ -53,7 +53,7 @@ func TestTailBufferReportsFullWrite(t *testing.T) {
 
 func TestTailBufferWithoutMaxStillBounds(t *testing.T) {
 	// max를 안 정한 채 쓰면 기본값으로 막습니다. 0을 그대로 믿으면
-	// 전부 버리거나 무한히 자랍니다 — 둘 다 틀립니다.
+	// 전부 버리거나 무한히 자랍니다. 둘 다 틀립니다.
 	b := &tailBuffer{}
 	if _, err := io.WriteString(b, strings.Repeat("y", stderrTailBytes*3)); err != nil {
 		t.Fatalf("Write: %v", err)
@@ -134,7 +134,7 @@ func TestStderrTailOnNilChrome(t *testing.T) {
 // 닫을 때 남은 것을 마저 읽는가.
 //
 // 고장 주입에서 이 두 가지를 아무 시험도 못 잡았습니다. 읽기 끝을 먼저
-// 닫는 판본이 그대로 통과했습니다 — 부하가 없으면 읽는 고루틴이 이미
+// 닫는 판본이 그대로 통과했습니다. 부하가 없으면 읽는 고루틴이 이미
 // 다 읽어 둔 뒤라서, 순서가 틀려도 결과가 같아 보였기 때문입니다.
 //
 // 그래서 고루틴을 붙잡아 둡니다. 첫 쓰기에서 멈춰 세우면 "아직 안 읽은

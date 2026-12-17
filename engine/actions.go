@@ -71,7 +71,7 @@ type actionability struct {
 // 여기서 다섯 가지 조건을 만족할 때까지 되묻기 때문입니다.
 //
 // 돌려주는 좌표는 페이지 전체 기준입니다. 프레임 안이라면 그 프레임이 놓인
-// 위치를 더합니다 — 프레임 안에서 잰 좌표를 그대로 마우스 이벤트에 쓰면
+// 위치를 더합니다. 프레임 안에서 잰 좌표를 그대로 마우스 이벤트에 쓰면
 // 엉뚱한 곳이 눌립니다.
 func (s *Session) WaitReady(ctx context.Context, selector string) (Point, error) {
 	ctx, cancel := s.withTimeout(ctx)
@@ -89,7 +89,7 @@ func (s *Session) WaitReady(ctx context.Context, selector string) (Point, error)
 	for {
 		var got actionability
 		err := s.Call(ctx, jsActionability, []any{selector}, &got)
-		// 우리 마감이 지났으면 CDP가 무슨 말을 했든 진단은 하나입니다 —
+		// 우리 마감이 지났으면 CDP가 무슨 말을 했든 진단은 하나입니다.
 		// 요소가 조작 가능해지지 않았다는 것입니다. 여기서 CDP 오류를
 		// 그대로 올리면 "Runtime.evaluate 시간 초과"가 나와서, 정작
 		// 셀렉터가 왜 안 됐는지는 안 알려 주게 됩니다.
@@ -214,7 +214,7 @@ func (s *Session) Click(ctx context.Context, selector string) error {
 //
 // 사람 흉내가 켜져 있으면 곡선 궤적을 여러 mousemove로 나눠 보내고,
 // 버튼을 사람 수준의 시간만큼 누르고 있습니다. 꺼져 있으면 좌표로
-// 곧장 점프합니다 — 빠르지만 4층 계측에 바로 잡힙니다.
+// 곧장 점프합니다. 빠르지만 4층 계측에 바로 잡힙니다.
 func (s *Session) ClickAt(ctx context.Context, pt Point) error {
 	ctx, cancel := s.withTimeout(ctx)
 	defer cancel()
@@ -343,7 +343,7 @@ func (s *Session) Fill(ctx context.Context, selector, text string) error {
 //
 // 사람 흉내가 켜져 있으면 글자 사이 간격과 키를 누르고 있는 시간을
 // 로그정규 분포에서 뽑습니다. 간격이 일정하면(표준편차 0) 그 자체가
-// 기계의 증거입니다 — 실측에서 사람은 표준편차가 102~183ms였습니다.
+// 기계의 증거입니다. 실측에서 사람은 표준편차가 102~183ms였습니다.
 func (s *Session) Type(ctx context.Context, text string) error {
 	ctx, cancel := s.withTimeout(ctx)
 	defer cancel()
@@ -450,7 +450,7 @@ var ErrNoSession = errors.New("engine: 세션이 없음")
 // 사람은 클릭하고 곧바로 다음 동작으로 넘어가지 않습니다. 읽고, 판단하고,
 // 그동안 커서가 손 밑에서 미세하게 흘러갑니다.
 //
-// 이 간격이 계측에서 가장 크게 벌어지는 항목입니다 — 사람은 같은 작업에
+// 이 간격이 계측에서 가장 크게 벌어지는 항목입니다. 사람은 같은 작업에
 // 7초 넘게 쓰는데 엔진은 1초에 끝냅니다. 그 차이는 궤적 생성으로는 메울 수
 // 없고, 실제로 쉬어야 메워집니다.
 //
@@ -458,13 +458,13 @@ var ErrNoSession = errors.New("engine: 세션이 없음")
 // 테스트 한 벌이 몇 배로 느려집니다. 어디서 쉴지는 호출자가 정합니다.
 // Glance는 이미 정한 것을 실행하기 전의 짧은 간격입니다.
 //
-// 읽을 것이 없는 이동에 씁니다 — 목록에서 이미 고른 항목의 상세로
+// 읽을 것이 없는 이동에 씁니다. 목록에서 이미 고른 항목의 상세로
 // 넘어가거나, 보고 있던 페이지의 버튼을 누를 때입니다.
 //
 // Think와 나눈 이유는 실측입니다. 사람은 판단할 것이 남았을 때만
 // 흔들리고, 이미 정한 것을 누를 때는 0.58~0.90초로 거의 일정했습니다.
 // 모든 이동에 Think를 넣으면 그 구간이 사람보다 세 배 느려지고 폭도
-// 열 배 넓어집니다 — 랜덤화가 과한 것이 오히려 신호가 됩니다.
+// 열 배 넓어집니다. 랜덤화가 과한 것이 오히려 신호가 됩니다.
 //
 //	s.Click(ctx, "#목록항목")
 //	s.Think(ctx)             // 상세를 읽습니다

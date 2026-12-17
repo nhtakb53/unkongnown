@@ -45,7 +45,7 @@ func IsTransient(text string) bool {
 // 다시 걸기 전에 note로 알립니다. 조용히 다시 걸면 이 그물에 진짜
 // 회귀가 걸려도 초록불이 뜹니다.
 //
-// 두 번째도 실패하면 그 오류를 그대로 돌려줍니다 — 두 번 연속이면
+// 두 번째도 실패하면 그 오류를 그대로 돌려줍니다. 두 번 연속이면
 // 기계 사정이 아닙니다.
 func Do(nav func() error, note func(error)) error {
 	err := nav()

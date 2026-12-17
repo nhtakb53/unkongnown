@@ -126,7 +126,7 @@ func TestCanGoBackAndForward(t *testing.T) {
 //
 // 내용을 비교하는 것으로는 부족합니다. 소프트 새로고침도 값이 달라질 수
 // 있어서 둘을 구분하지 못합니다. 서버가 실제로 몇 번 불렸는지를 세야
-// 합니다 — ignoreCache가 하는 일이 그것이기 때문입니다.
+// 합니다. ignoreCache가 하는 일이 그것이기 때문입니다.
 func TestReloadHardBypassesCache(t *testing.T) {
 	s, ctx := newSession(t)
 

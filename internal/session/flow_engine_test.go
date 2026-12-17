@@ -22,7 +22,7 @@ import (
 // 이 파일은 진짜 브라우저로 흐름을 밟습니다.
 //
 // 합성 Hit로 만든 단위 테스트는 계산이 맞는지만 봅니다. 자가 실제로
-// 쓸모 있는지는 진짜 브라우저를 재봐야 압니다 — 하위 리소스를 정말
+// 쓸모 있는지는 진짜 브라우저를 재봐야 압니다. 하위 리소스를 정말
 // 받아가는지, 연결을 정말 돌려쓰는지는 우리가 정하는 게 아닙니다.
 
 func newTLSFlow(t *testing.T) (*session.Flow, string) {
@@ -115,12 +115,12 @@ func TestEngineSessionLooksLikeABrowser(t *testing.T) {
 	// 아닌 것이 한눈에 드러납니다.
 	for _, kind := range []string{"document", "style", "script", "image"} {
 		if m.Kinds[kind] == 0 {
-			t.Errorf("%s를 하나도 안 받아감 — 브라우저 모양이 아닙니다: %v", kind, m.Kinds)
+			t.Errorf("%s를 하나도 안 받아감. 브라우저 모양이 아닙니다: %v", kind, m.Kinds)
 		}
 	}
 	// XHR도 실제로 나가야 합니다(상세 페이지의 fetch).
 	if m.Kinds["empty"] == 0 {
-		t.Errorf("XHR이 안 나감 — JS가 안 도는 것으로 보입니다: %v", m.Kinds)
+		t.Errorf("XHR이 안 나감. JS가 안 도는 것으로 보입니다: %v", m.Kinds)
 	}
 	// Sec-Fetch-Dest가 없는 요청이 있으면 브라우저가 아닌 무언가입니다.
 	if n := m.Kinds["(없음)"]; n > 0 {
@@ -129,17 +129,17 @@ func TestEngineSessionLooksLikeABrowser(t *testing.T) {
 
 	// 연결을 돌려써야 합니다. 요청마다 새로 맺으면 바로 티가 납니다.
 	if m.ReqsPerConn < 2 {
-		t.Errorf("연결당 요청 = %.1f — 연결을 안 돌려쓰고 있습니다 (연결 %d개)",
+		t.Errorf("연결당 요청 = %.1f: 연결을 안 돌려쓰고 있습니다 (연결 %d개)",
 			m.ReqsPerConn, m.Connections)
 	}
 
 	// 같은 CSS를 다시 부를 때 조건부 요청이 나가야 합니다.
 	if m.Conditional == 0 {
-		t.Error("조건부 요청이 0건 — 캐시를 전혀 안 쓰고 있습니다")
+		t.Error("조건부 요청이 0건: 캐시를 전혀 안 쓰고 있습니다")
 	}
 
 	if m.Navigations < 4 {
-		t.Errorf("이동 %d회 — 흐름을 끝까지 안 밟았습니다", m.Navigations)
+		t.Errorf("이동 %d회: 흐름을 끝까지 안 밟았습니다", m.Navigations)
 	}
 }
 
@@ -177,14 +177,14 @@ func TestPlainClientIsDistinguishable(t *testing.T) {
 	// 아무것도 안 재고 있다는 뜻입니다.
 	for _, kind := range []string{"style", "script", "image", "empty"} {
 		if m.Kinds[kind] > 0 {
-			t.Errorf("표준 클라이언트가 %s를 받아감 — 자가 이상합니다", kind)
+			t.Errorf("표준 클라이언트가 %s를 받아감: 자가 이상합니다", kind)
 		}
 	}
 	if m.Conditional > 0 {
 		t.Errorf("표준 클라이언트가 조건부 요청을 보냄: %d", m.Conditional)
 	}
 	if m.Kinds["(없음)"] == 0 {
-		t.Error("Sec-Fetch-Dest 없음이 안 잡힘 — 자가 이 축을 못 봅니다")
+		t.Error("Sec-Fetch-Dest 없음이 안 잡힘: 자가 이 축을 못 봅니다")
 	}
 }
 
@@ -257,7 +257,7 @@ func TestThinkStretchesSessionPacing(t *testing.T) {
 	// 받아가는 것은 같아야 합니다. 페이싱만 달라져야지 흐름이 바뀌면
 	// 비교가 성립하지 않습니다.
 	if with.Requests != without.Requests {
-		t.Errorf("요청 수가 달라짐: %d vs %d — 페이싱 외의 것이 바뀌었습니다",
+		t.Errorf("요청 수가 달라짐: %d vs %d. 페이싱 외의 것이 바뀌었습니다",
 			with.Requests, without.Requests)
 	}
 }
@@ -265,7 +265,7 @@ func TestThinkStretchesSessionPacing(t *testing.T) {
 // navigate는 우리 계측 서버로 이동합니다. 한 번 튀면 다시 겁니다.
 //
 // 러너에서 ERR_CONNECTION_CLOSED로 이 흐름이 죽었습니다. 상대가 우리가
-// 방금 띄운 서버라 그 한 번은 기계 사정입니다 — 다만 다시 걸었다는
+// 방금 띄운 서버라 그 한 번은 기계 사정입니다. 다만 다시 걸었다는
 // 사실은 남깁니다.
 func navigate(t *testing.T, s *engine.Session, ctx context.Context, url string) error {
 	t.Helper()

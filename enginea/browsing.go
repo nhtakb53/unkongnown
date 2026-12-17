@@ -79,7 +79,7 @@ func refererFor(from, to *url.URL) string {
 
 // secFetchSite는 리퍼러와 목적지의 관계를 말합니다.
 //
-//	none         리퍼러 없음 — 사용자가 직접 연 것
+//	none         리퍼러 없음(사용자가 직접 연 것)
 //	same-origin  스킴·호스트·포트가 모두 같음
 //	same-site    스킴과 등록 가능 도메인이 같음
 //	cross-site   그 외

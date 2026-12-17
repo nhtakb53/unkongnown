@@ -14,7 +14,7 @@ import (
 // # 왜 실패로 다루는가
 //
 // 골든은 특정 Chrome 버전의 지문입니다. Chrome이 올라가면 지문이
-// 달라집니다 — Chrome 151은 이전에 없던 ML-DSA 서명 알고리즘을 보냅니다.
+// 달라집니다. Chrome 151은 이전에 없던 ML-DSA 서명 알고리즘을 보냅니다.
 //
 // Chrome은 조용히 자동 업데이트됩니다. 그러면 낡은 골든과 계속 비교하게
 // 되고, 차이가 나면 "우리 엔진이 틀렸나"를 먼저 의심하게 됩니다. 기준선이
@@ -116,7 +116,7 @@ func TestGoldensAgreeOnBrowserVersion(t *testing.T) {
 			continue
 		}
 		if m != majors[first] {
-			t.Errorf("골든들의 Chrome 버전이 다릅니다: %s=%d, %s=%d — "+
+			t.Errorf("골든들의 Chrome 버전이 다릅니다: %s=%d, %s=%d. "+
 				"둘을 비교해 나온 차이를 엔진 탓으로 볼 수 없습니다",
 				first, majors[first], name, m)
 		}

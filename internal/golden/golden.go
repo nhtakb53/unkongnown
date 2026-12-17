@@ -97,7 +97,7 @@ type Diff struct {
 	Entries   []Entry
 
 	// WantBrowser/GotBrowser는 각 캡처를 만든 Chrome의 major입니다.
-	// 0이면 알 수 없습니다 — 브라우저가 아닌 클라이언트로 뜬 캡처이거나,
+	// 0이면 알 수 없습니다. 브라우저가 아닌 클라이언트로 뜬 캡처이거나,
 	// 버전을 남기기 전에 뜬 옛 골든입니다.
 	WantBrowser int
 	GotBrowser  int
@@ -115,7 +115,7 @@ type Diff struct {
 // # 왜 major만 보는가
 //
 // Chrome은 몇 주에 한 번 패치를 냅니다. 그때마다 다시 뜨라고 하면 아무도
-// 안 지킵니다. 지문이 실제로 움직이는 단위는 major입니다 — ML-DSA 서명
+// 안 지킵니다. 지문이 실제로 움직이는 단위는 major입니다. ML-DSA 서명
 // 알고리즘이 151에서 들어온 것이 그런 경우입니다.
 //
 // # 왜 모를 때는 거짓인가
@@ -403,7 +403,7 @@ func (d Diff) Write(w io.Writer, showEqual bool) {
 	// 낡음 경고는 차이 목록보다 먼저 나와야 합니다. 뒤에 붙이면 사람이
 	// 이미 불일치를 스무 줄 훑으며 틀린 가설을 세운 뒤입니다.
 	if d.Stale() {
-		fmt.Fprintf(w, "  ⚠ 골든이 낡았습니다 — Chrome %d에서 뜬 기준선을 Chrome %d와 견주고 있습니다.\n",
+		fmt.Fprintf(w, "  ⚠ 골든이 낡았습니다. Chrome %d에서 뜬 기준선을 Chrome %d와 견주고 있습니다.\n",
 			d.WantBrowser, d.GotBrowser)
 		fmt.Fprintf(w, "    아래 차이 중 일부는 엔진이 아니라 버전 때문입니다.\n")
 		fmt.Fprintf(w, "    make golden 으로 기준선을 다시 뜨십시오.\n\n")
@@ -449,7 +449,7 @@ func (d Diff) Write(w io.Writer, showEqual bool) {
 
 	switch n := d.Incomparables(); {
 	case d.Equal():
-		fmt.Fprintf(w, "  일치 — %d개 항목 전부 동일\n", len(d.Entries))
+		fmt.Fprintf(w, "  일치: %d개 항목 전부 동일\n", len(d.Entries))
 	case n > 0:
 		fmt.Fprintf(w, "  %d개 불일치 / %d개 검사 (※ %d개는 견줄 수 없어 세지 않음)\n",
 			d.Mismatches(), len(d.Entries)-n, n)
@@ -460,7 +460,7 @@ func (d Diff) Write(w io.Writer, showEqual bool) {
 	// -all로 돌리면 위쪽 경고가 화면 밖으로 밀려납니다. 판정 옆에 한 번
 	// 더 답니다.
 	if d.Stale() {
-		fmt.Fprintf(w, "  ⚠ 기준선 Chrome %d · 지금 %d — 위 차이에 버전 몫이 섞여 있습니다.\n",
+		fmt.Fprintf(w, "  ⚠ 기준선은 Chrome %d, 지금은 %d입니다. 위 차이에 버전 몫이 섞여 있습니다.\n",
 			d.WantBrowser, d.GotBrowser)
 	}
 	fmt.Fprintln(w)
@@ -481,7 +481,7 @@ func writeList(w io.Writer, prefix string, items []string) {
 
 func orDash(s string) string {
 	if s == "" {
-		return "—"
+		return "-"
 	}
 	return s
 }

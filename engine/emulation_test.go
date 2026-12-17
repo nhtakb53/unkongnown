@@ -111,6 +111,6 @@ func TestClearViewportRestoresRealSize(t *testing.T) {
 		t.Error("되돌렸는데 덮어쓴 값이 그대로")
 	}
 	if after != before {
-		t.Logf("되돌린 폭 %d (원래 %d) — 창 크기가 바뀌었을 수 있습니다", after, before)
+		t.Logf("되돌린 폭 %d (원래 %d): 창 크기가 바뀌었을 수 있습니다", after, before)
 	}
 }

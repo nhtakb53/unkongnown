@@ -15,7 +15,7 @@ import (
 // LoadSamples는 디렉터리에서 사람 표본들을 읽습니다.
 //
 // engine.json처럼 사람 표본이 아닌 파일은 exclude로 걸러냅니다.
-// 조작이 완료되지 않은 표본(behavior.completed가 거짓)도 제외합니다 —
+// 조작이 완료되지 않은 표본(behavior.completed가 거짓)도 제외합니다.
 // 아무 조작 없이 상한 시간에 자동 전송된 것은 기준선이 될 수 없습니다.
 func LoadSamples(dir string, exclude ...string) ([]*probe.Capture, []string, error) {
 	entries, err := os.ReadDir(dir)

@@ -19,7 +19,7 @@ import (
 //	stdout : []
 //
 // 그래서 Windows에서 DetectVersion은 늘 실패했습니다. 캡처에 browser
-// 필드가 비고, 골든이 낡았는지는 UA의 major로만 판단하게 됩니다 —
+// 필드가 비고, 골든이 낡았는지는 UA의 major로만 판단하게 됩니다.
 // 어느 빌드에서 뜬 골든인지가 사라집니다.
 //
 // 파일이 스스로 들고 있는 버전 리소스를 읽으면 정확히 나옵니다. 탐색기가
@@ -80,7 +80,7 @@ func productName(buf []byte) string {
 		unsafe.Pointer(&p), &n); err != nil || n < 4 {
 		return ""
 	}
-	// 앞의 4바이트가 첫 번역입니다 — 16비트 언어, 16비트 코드페이지.
+	// 앞의 4바이트가 첫 번역(16비트 언어, 16비트 코드페이지)입니다.
 	lang := *(*uint16)(p)
 	page := *(*uint16)(unsafe.Add(p, 2))
 

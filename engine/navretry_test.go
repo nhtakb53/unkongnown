@@ -36,7 +36,7 @@ func TestNavigateRetriesRetryableError(t *testing.T) {
 		t.Fatalf("재시도로 성공했어야 합니다: %v", err)
 	}
 	if n := tries.Load(); n < 2 {
-		t.Errorf("요청이 %d번만 나갔습니다 — 다시 걸지 않았습니다", n)
+		t.Errorf("요청이 %d번만 나갔습니다. 다시 걸지 않았습니다", n)
 	}
 }
 

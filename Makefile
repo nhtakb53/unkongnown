@@ -15,7 +15,7 @@ REPORT     ?= report.xml
 ARTIFACTS  ?= testdata/artifacts
 
 help:
-	@echo "unkongnown — 브라우저 지문 계측 하네스"
+	@echo "unkongnown: 브라우저 지문 계측 하네스"
 	@echo
 	@echo "  make test       테스트 실행 (경합 검출 포함)"
 	@echo "  make build      바이너리 빌드 → $(BIN)"

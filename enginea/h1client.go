@@ -36,9 +36,9 @@ import (
 //
 // Go의 net/http로는 맞출 수 없습니다. 헤더 이름을 정규화해서 전부
 // 표준형으로 만들고 순서도 알파벳으로 정렬합니다. 실측한 대조군은
-// 헤더 5개에 표준형이었습니다 — Chrome의 14개와 전혀 다릅니다.
+// 헤더 5개에 표준형이었습니다. Chrome의 14개와 전혀 다릅니다.
 //
-// 그래서 요청은 직접 씁니다. 응답은 http.ReadResponse가 읽습니다 —
+// 그래서 요청은 직접 씁니다. 응답은 http.ReadResponse가 읽습니다.
 // 청크 인코딩과 연결 유지 판단까지 정확히 해 주므로 새로 쓸 이유가
 // 없습니다. 지문은 우리가 보내는 쪽에만 있습니다.
 
@@ -127,8 +127,8 @@ func (h *h1Conn) RoundTrip(req *http.Request) (*http.Response, error) {
 	raw := &h1Body{ReadCloser: resp.Body, conn: h, close: resp.Close}
 
 	// 압축은 h2와 똑같이 풀어야 합니다. 여기서 빠뜨리면 h1 사이트에서만
-	// 호출자가 압축된 바이트를 받습니다 — 광고는 gzip·br·zstd를 다
-	// 한다고 해 놓고서.
+	// 호출자가 압축된 바이트를 받습니다. 광고는 gzip·br·zstd를 다
+	// 한다고 해 놓고서 말입니다.
 	body, err := decompress(resp.Header.Get("Content-Encoding"), raw)
 	if err != nil {
 		return nil, err
@@ -219,7 +219,7 @@ const drainLimit = 1 << 20
 //
 // Content-Length로 판단하려 했다가 실패했습니다. 청크 인코딩이면 길이를
 // 모르는데, 그것을 전부 "끊기"로 처리하니 작은 응답까지 연결을 버렸습니다.
-// 그래서 길이를 묻지 않고 상한까지 읽어 봅니다 — 그 안에 끝나면 살리고
+// 그래서 길이를 묻지 않고 상한까지 읽어 봅니다. 그 안에 끝나면 살리고
 // 아니면 끊습니다. 청크든 아니든 똑같이 동작합니다.
 type h1Body struct {
 	io.ReadCloser

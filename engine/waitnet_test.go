@@ -15,7 +15,7 @@ import (
 // 이미지를 뒤늦게 넣습니다.
 //
 // idle은 그 요청이 시작되기까지의 간격보다 커야 합니다. 정적 대기는
-// 임계값보다 긴 침묵 뒤에 오는 것을 못 기다립니다 — 끝난 것과 구분할
+// 임계값보다 긴 침묵 뒤에 오는 것을 못 기다립니다. 끝난 것과 구분할
 // 방법이 없기 때문입니다.
 func TestWaitForNetworkIdleWaitsForLateXHR(t *testing.T) {
 	s, ctx := newSession(t)
@@ -52,7 +52,7 @@ setTimeout(async () => {
 		t.Fatalf("WaitForNetworkIdle: %v", err)
 	}
 	if got := mustText(t, s, ctx, "#out"); got != "채워짐" {
-		t.Errorf("조용해진 뒤 = %q, want 채워짐 — 늦은 요청을 안 기다렸습니다", got)
+		t.Errorf("조용해진 뒤 = %q, want 채워짐. 늦은 요청을 안 기다렸습니다", got)
 	}
 }
 

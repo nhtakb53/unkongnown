@@ -95,7 +95,7 @@ func TestWatchNetworkRecordsSubresources(t *testing.T) {
 		t.Errorf("XHR/Fetch가 기록되지 않음: %v", sum.Types)
 	}
 	if sum.Requests < 5 {
-		t.Errorf("요청 %d건 — 하위 리소스를 놓쳤습니다", sum.Requests)
+		t.Errorf("요청 %d건: 하위 리소스를 놓쳤습니다", sum.Requests)
 	}
 }
 
@@ -121,14 +121,14 @@ func TestWatchNetworkSeesConnectionReuse(t *testing.T) {
 
 	sum := SummarizeNet(log.Entries())
 	if sum.Connections == 0 {
-		t.Fatal("연결을 하나도 못 봄 — connectionId가 안 채워졌습니다")
+		t.Fatal("연결을 하나도 못 봄: connectionId가 안 채워졌습니다")
 	}
 	if sum.Reused == 0 {
-		t.Errorf("재사용이 0건 — 같은 출처의 하위 리소스는 돌려써야 합니다 (연결 %d개)",
+		t.Errorf("재사용이 0건: 같은 출처의 하위 리소스는 돌려써야 합니다 (연결 %d개)",
 			sum.Connections)
 	}
 	if sum.ReqsPerConn <= 1 {
-		t.Errorf("연결당 요청 %.1f — 재사용이 안 보입니다", sum.ReqsPerConn)
+		t.Errorf("연결당 요청 %.1f: 재사용이 안 보입니다", sum.ReqsPerConn)
 	}
 }
 

@@ -39,7 +39,7 @@ const profilePage = `<!doctype html><html><body><h1 id="t">x</h1>
   localStorage.setItem("방문", "1");
   document.cookie = "seen=1; path=/";
   // 열리기를 기다립니다. indexedDB.open은 비동기라, 기다리지 않고
-  // 브라우저를 닫으면 아무것도 안 남습니다 — 실제로 느린 러너에서
+  // 브라우저를 닫으면 아무것도 안 남습니다. 실제로 느린 러너에서
   // localStorage만 남고 IndexedDB는 비어 있었습니다.
   //
   // 실패해도 여기서 멈추면 안 됩니다. 아래 결과 쓰기가 안 되면 시험이
@@ -142,7 +142,7 @@ func TestFreshProfileLeavesNoTraces(t *testing.T) {
 
 		for _, k := range []string{"localStorageKeys", "cookieCount", "indexedDBCount"} {
 			if v, ok := m[k].(float64); ok && v != 0 {
-				t.Errorf("%d회차 %s = %v — 임시 프로필에 흔적이 남았습니다", i+1, k, v)
+				t.Errorf("%d회차 %s = %v: 임시 프로필에 흔적이 남았습니다", i+1, k, v)
 			}
 		}
 	}
@@ -152,7 +152,7 @@ func TestFreshProfileLeavesNoTraces(t *testing.T) {
 // 확인합니다.
 //
 // 매번 완전히 처음인 방문자는 그 자체로 눈에 띕니다. 다만 쌓이는 것과
-// 안 쌓이는 것이 있습니다 — 세션 쿠키는 브라우저를 닫으면 지워지는 것이
+// 안 쌓이는 것이 있습니다. 세션 쿠키는 브라우저를 닫으면 지워지는 것이
 // 정상이라 여기서 확인하지 않습니다.
 func TestPersistentProfileKeepsTraces(t *testing.T) {
 	if testing.Short() {
@@ -172,7 +172,7 @@ func TestPersistentProfileKeepsTraces(t *testing.T) {
 
 	second, err := measureProfile(t, url, dir)
 	if err != nil {
-		t.Fatalf("2회차 — 프로필 재사용이 안 됩니다: %v", err)
+		t.Fatalf("2회차에서 프로필 재사용이 안 됩니다: %v", err)
 	}
 	showProfile(t, "고정 프로필 2회차", second)
 
@@ -190,7 +190,7 @@ func TestPersistentProfileKeepsTraces(t *testing.T) {
 			t.Errorf("1회차 %s = %v, want 0 (새 프로필이어야 함)", k, before)
 		}
 		if after == 0 {
-			t.Errorf("2회차 %s = 0 — 흔적이 안 남았습니다", k)
+			t.Errorf("2회차 %s = 0: 흔적이 안 남았습니다", k)
 		}
 	}
 }

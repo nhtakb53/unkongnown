@@ -40,7 +40,7 @@ func captureHello(t *testing.T, cfg *tls.Config) *clienthello.Info {
 		tc := conn.(*tap.Conn)
 
 		// ClientHello 전체가 모일 때까지 읽습니다. 핸드셰이크를 끝까지 진행할
-		// 필요는 없습니다 — 우리가 원하는 건 첫 메시지뿐입니다.
+		// 필요는 없습니다. 우리가 원하는 건 첫 메시지뿐입니다.
 		buf := make([]byte, 4096)
 		for {
 			if info, err := clienthello.Parse(tc.Recorded()); err == nil {

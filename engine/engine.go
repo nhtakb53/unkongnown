@@ -110,7 +110,7 @@ type Options struct {
 
 	// UserAgent를 지정하면 --user-agent 플래그로 넘깁니다.
 	//
-	// 비워두면 헤드리스일 때만 자동 보정합니다 — 실제 UA를 읽어 헤드리스
+	// 비워두면 헤드리스일 때만 자동 보정합니다. 실제 UA를 읽어 헤드리스
 	// 표시만 지웁니다. 버전을 하드코딩하지 않으므로 Chrome 업데이트를
 	// 그대로 따라갑니다. 헤드풀에는 애초에 그 표시가 없어 손대지 않습니다.
 	UserAgent string
@@ -455,7 +455,7 @@ const navigateRetryDelay = 150 * time.Millisecond
 // 아닙니다.
 //
 // 리눅스 러너에서 기동 1~2초 안의 첫 이동이 이것으로 죽었습니다.
-// macOS에서는 부하를 걸고 20회 반복해도 나오지 않았습니다 — 기계가
+// macOS에서는 부하를 걸고 20회 반복해도 나오지 않았습니다. 기계가
 // 느릴수록 갱신과 첫 이동이 겹칠 확률이 커집니다.
 //
 // 진짜 인증서 문제는 여기서 걸러집니다. ERR_CERT_AUTHORITY_INVALID
@@ -712,7 +712,7 @@ func (s *Session) mainFrameID(ctx context.Context) (string, error) {
 
 // withTimeout은 동작 하나에 세션 기본 시간을 겁니다.
 //
-// 바깥 컨텍스트의 마감시한도 그대로 존중됩니다 — context.WithTimeout이
+// 바깥 컨텍스트의 마감시한도 그대로 존중됩니다. context.WithTimeout이
 // 둘 중 이른 쪽을 택하기 때문입니다. 예전에는 바깥에 마감시한이 있으면
 // 세션 시간을 통째로 무시했는데, 그러면 긴 컨텍스트 하나가 모든 동작의
 // 상한을 덮어써서 "2초 안에 안 되면 실패" 같은 의도가 먹히지 않았습니다.

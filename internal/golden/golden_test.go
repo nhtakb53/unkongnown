@@ -272,7 +272,7 @@ func TestChromeGoldenFileLoads(t *testing.T) {
 	}
 
 	if c.Network == nil || c.HTTP == nil {
-		t.Fatal("Network 또는 HTTP가 비어 있음 — 구조체 변경으로 무효화되었을 수 있음")
+		t.Fatal("Network 또는 HTTP가 비어 있음: 구조체 변경으로 무효화되었을 수 있음")
 	}
 	if !strings.HasPrefix(c.Network.JA4.JA4, "t13d") {
 		t.Errorf("JA4 = %q, TLS1.3 + SNI 이므로 t13d로 시작해야 함", c.Network.JA4.JA4)
@@ -292,7 +292,7 @@ func TestChromeGoldenFileLoads(t *testing.T) {
 
 	// HTTP/2 지문도 기준선에 들어 있어야 합니다.
 	if c.HTTP2 == nil {
-		t.Fatal("HTTP/2 지문이 없음 — 골든을 다시 떠야 합니다 (make golden)")
+		t.Fatal("HTTP/2 지문이 없음: 골든을 다시 떠야 합니다 (make golden)")
 	}
 	if len(c.HTTP2.PseudoHeaderOrder) != 4 {
 		t.Errorf("의사헤더 %d개, want 4: %v",
@@ -308,7 +308,7 @@ func TestChromeGoldenFileLoads(t *testing.T) {
 
 	// 골든은 자기 자신과 비교했을 때 반드시 일치해야 합니다.
 	if d := Compare(c, c); !d.Equal() {
-		t.Errorf("골든이 자기 자신과 불일치 — 비교 로직에 결함이 있음")
+		t.Errorf("골든이 자기 자신과 불일치: 비교 로직에 결함이 있음")
 	}
 
 	t.Logf("기준선: %s", c.Label)
@@ -347,7 +347,7 @@ func TestProbeOnlyInActualIsIncomparable(t *testing.T) {
 
 	d := Compare(want, got)
 	if d.Mismatches() != 0 {
-		t.Errorf("불일치 %d개 — 견줄 수 없는 항목을 세고 있습니다", d.Mismatches())
+		t.Errorf("불일치 %d개: 견줄 수 없는 항목을 세고 있습니다", d.Mismatches())
 	}
 	if d.Incomparables() != 1 {
 		t.Errorf("견줄 수 없는 항목 %d개, want 1", d.Incomparables())
@@ -445,7 +445,7 @@ func TestStaleGoldenIsCalledOut(t *testing.T) {
 	out := buf.String()
 
 	// 숫자는 경고 줄 *안에* 있어야 합니다. 출력 어딘가에 있는 것으로는
-	// 모자랍니다 — 판정 옆 각주에도 같은 숫자가 나오므로, 그것까지 세면
+	// 모자랍니다. 판정 옆 각주에도 같은 숫자가 나오므로, 그것까지 세면
 	// 정작 경고에서 숫자가 빠져도 시험이 통과합니다.
 	var warn string
 	for _, ln := range strings.Split(out, "\n") {
@@ -525,7 +525,7 @@ func TestStaleNoteRepeatsAtSummary(t *testing.T) {
 
 	found := false
 	for _, ln := range lines[verdict+1:] {
-		if strings.Contains(ln, "기준선 Chrome 151") {
+		if strings.Contains(ln, "기준선은 Chrome 151") {
 			found = true
 		}
 	}

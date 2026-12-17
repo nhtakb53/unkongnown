@@ -29,7 +29,7 @@ import (
 // # 서버 쪽 계측과 무엇이 다른가
 //
 // 연결 재사용을 직접 알 수 있습니다. Network.responseReceived가
-// connectionId와 connectionReused를 실어 줍니다 — 서버 쪽에서는 추측해야
+// connectionId와 connectionReused를 실어 줍니다. 서버 쪽에서는 추측해야
 // 했던 것입니다. 대신 우리가 못 보는 것도 있습니다. 브라우저가 캐시에서
 // 꺼낸 것은 요청으로 나가지 않습니다.
 
@@ -148,7 +148,7 @@ func (l *NetLog) onRequest(raw json.RawMessage) {
 	if l.stopped {
 		return
 	}
-	// 리다이렉트는 같은 requestId로 다시 옵니다. 첫 것을 남깁니다 —
+	// 리다이렉트는 같은 requestId로 다시 옵니다. 첫 것을 남깁니다.
 	// 흐름을 보려는 것이지 최종 결과만 보려는 것이 아닙니다.
 	if _, dup := l.byID[p.RequestID]; dup {
 		return

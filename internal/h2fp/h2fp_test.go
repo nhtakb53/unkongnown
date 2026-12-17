@@ -398,6 +398,6 @@ func TestParseRequestFailsOnUnknownPath(t *testing.T) {
 	b := twoRequestStream(t)
 
 	if _, err := ParseRequest(b, "/없는경로"); err == nil {
-		t.Error("없는 경로인데 오류가 없음 — 조용히 첫 요청을 준 것으로 보입니다")
+		t.Error("없는 경로인데 오류가 없음: 조용히 첫 요청을 준 것으로 보입니다")
 	}
 }

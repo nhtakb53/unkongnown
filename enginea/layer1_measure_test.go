@@ -16,7 +16,7 @@ import (
 // 1층(HTTP/2 프레임·헤더 순서) 실측입니다.
 //
 // 0층은 uTLS가 맞춰 줍니다. 1층은 golang.org/x/net/http2가 씁니다. 그것이
-// Chrome과 얼마나 다른지는 재봐야 압니다 — Go의 http2는 Chrome을 흉내
+// Chrome과 얼마나 다른지는 재봐야 압니다. Go의 http2는 Chrome을 흉내
 // 내려고 만든 물건이 아닙니다.
 
 type goldenH2 struct {
@@ -97,13 +97,13 @@ func captureOnce(t *testing.T) *probe.Capture {
 }
 
 // TestMeasureLayer1AgainstGolden은 1층이 골든과 어디가 다른지 잽니다.
-// 판정이 아니라 측정입니다 — 할 일 목록을 뽑는 것이 목적입니다.
+// 판정이 아니라 측정입니다. 할 일 목록을 뽑는 것이 목적입니다.
 func TestMeasureLayer1AgainstGolden(t *testing.T) {
 	want := loadGoldenH2(t)
 	cap := captureOnce(t)
 
 	if cap.HTTP2 == nil {
-		t.Fatal("h2 지문이 안 잡힘 — h2로 안 붙었을 수 있습니다")
+		t.Fatal("h2 지문이 안 잡힙니다. h2로 안 붙었을 수 있습니다")
 	}
 	got := cap.HTTP2
 

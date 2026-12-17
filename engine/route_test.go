@@ -54,7 +54,7 @@ func TestRouteDoesNotStallPage(t *testing.T) {
 
 	// 어디에도 안 맞는 라우트만 걸었으므로 페이지는 평소대로 떠야 합니다.
 	if err := s.Navigate(ctx, url); err != nil {
-		t.Fatalf("Navigate: %v — 가로채기가 요청을 멈춰 세운 것으로 보임", err)
+		t.Fatalf("Navigate: %v (가로채기가 요청을 멈춰 세운 것으로 보임)", err)
 	}
 	if title, _ := s.Title(ctx); title != "unkongnown fixture" {
 		t.Errorf("title = %q", title)
@@ -184,7 +184,7 @@ func TestRouteHandlerErrorDoesNotStall(t *testing.T) {
 	}
 
 	if err := s.Navigate(ctx, url); err != nil {
-		t.Fatalf("Navigate: %v — 핸들러 실패가 페이지를 멈춤", err)
+		t.Fatalf("Navigate: %v (핸들러 실패가 페이지를 멈춤)", err)
 	}
 	if title, _ := s.Title(ctx); title != "unkongnown fixture" {
 		t.Errorf("title = %q", title)

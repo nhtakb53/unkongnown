@@ -25,7 +25,7 @@ func cookieFixture(t *testing.T) string {
 			return
 		}
 
-		// HttpOnly 세션 쿠키 — document.cookie로는 안 보입니다.
+		// HttpOnly 세션 쿠키: document.cookie로는 안 보입니다.
 		//
 		// 값은 ASCII여야 합니다. net/http는 쿠키 값의 유효하지 않은
 		// 바이트를 조용히 버려서, 한글을 넣으면 빈 값이 나갑니다.
@@ -374,7 +374,7 @@ func TestVerifyClearedReturnsWhenCookiesGo(t *testing.T) {
 		t.Errorf("사라졌는데 오류: %v", err)
 	}
 	if n != 3 {
-		t.Errorf("%d번 물어봤습니다 — 사라지자마자 끝나야 합니다", n)
+		t.Errorf("%d번 물어봤습니다. 사라지자마자 끝나야 합니다", n)
 	}
 }
 

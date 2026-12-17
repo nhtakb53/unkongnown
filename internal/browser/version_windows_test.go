@@ -37,7 +37,7 @@ func TestVersionFromBinaryReadsChrome(t *testing.T) {
 	}
 	// UA에는 major만 실리므로, 여기서까지 뒤가 0이면 읽은 의미가 없습니다.
 	if strings.HasSuffix(v.Full, ".0.0.0") {
-		t.Errorf("UA처럼 뭉개진 값입니다: %q — 리소스가 아니라 다른 데서 왔을 수 있습니다", v.Full)
+		t.Errorf("UA처럼 뭉개진 값입니다: %q. 리소스가 아니라 다른 데서 왔을 수 있습니다", v.Full)
 	}
 	if v.Product == "" {
 		t.Errorf("제품 이름이 비었습니다: %+v", v)
@@ -47,7 +47,7 @@ func TestVersionFromBinaryReadsChrome(t *testing.T) {
 
 func TestDetectVersionWorksOnWindows(t *testing.T) {
 	// --version은 Windows에서 아무것도 답하지 않습니다. DetectVersion이
-	// 그 길만 알고 있으면 여기서 실패합니다 — 실제로 실패했습니다.
+	// 그 길만 알고 있으면 여기서 실패합니다. 실제로 실패했습니다.
 	if _, err := FindExecutable(); err != nil {
 		t.Skipf("Chrome을 찾을 수 없어 건너뜁니다: %v", err)
 	}

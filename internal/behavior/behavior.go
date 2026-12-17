@@ -64,7 +64,7 @@ type Report struct {
 	Verdicts      []Verdict
 
 	// MissingInTarget은 사람 표본에는 있는데 대상에는 없는 지표입니다.
-	// 지표가 아예 없다는 것 자체가 가장 강한 신호입니다 — 마우스를 한 번도
+	// 지표가 아예 없다는 것 자체가 가장 강한 신호입니다. 마우스를 한 번도
 	// 움직이지 않았다는 뜻이니까요.
 	MissingInTarget []string
 }

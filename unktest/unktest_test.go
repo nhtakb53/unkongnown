@@ -181,7 +181,7 @@ func TestNetworkErrorsAreCollected(t *testing.T) {
 
 // TestJSErrorsOptIn은 옵트인일 때만 JS 오류가 잡히는지 봅니다.
 //
-// 기본값에서 잡히면 안 됩니다 — 페이지에 노출되는 대가를 몰래 치르게
+// 기본값에서 잡히면 안 됩니다. 페이지에 노출되는 대가를 몰래 치르게
 // 되기 때문입니다.
 func TestJSErrorsOptIn(t *testing.T) {
 	url := newFixture(t)
@@ -255,7 +255,7 @@ func TestJSErrorsHookIsInvisibleWithoutOptIn(t *testing.T) {
 		t.Error("기본값인데 페이지에서 __wkErrors가 보임")
 	}
 	if !probe(t, true) {
-		t.Error("옵트인했는데 훅이 안 걸림 — 측정이 틀렸거나 훅이 안 돎")
+		t.Error("옵트인했는데 훅이 안 걸림: 측정이 틀렸거나 훅이 안 돎")
 	}
 }
 
