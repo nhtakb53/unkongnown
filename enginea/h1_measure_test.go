@@ -64,6 +64,9 @@ func newH1Probe(t *testing.T) (<-chan *probe.Capture, string) {
 // TestMeasureChromeHTTP1은 진짜 Chrome이 h1에서 무엇을 어떤 순서로
 // 보내는지 잽니다.
 func TestMeasureChromeHTTP1(t *testing.T) {
+	if testing.Short() {
+		t.Skip("실제 브라우저를 기동하므로 -short에서는 건너뜁니다")
+	}
 	if _, err := engine.FindBrowser(); err != nil {
 		t.Skipf("Chrome이 없어 건너뜁니다: %v", err)
 	}
@@ -150,6 +153,9 @@ func TestMeasureChromeHTTP1(t *testing.T) {
 // h1은 h2와 지문이 다릅니다. h2는 HPACK이 소문자로 강제하지만 h1은
 // 대소문자가 그대로 나가고, Chrome은 sec-ch-ua 셋만 소문자로 섞어 씁니다.
 func TestEngineAMatchesChromeHTTP1(t *testing.T) {
+	if testing.Short() {
+		t.Skip("실제 브라우저를 기동하므로 -short에서는 건너뜁니다")
+	}
 	if _, err := engine.FindBrowser(); err != nil {
 		t.Skipf("Chrome이 없어 건너뜁니다: %v", err)
 	}
