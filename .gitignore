@@ -1,0 +1,17 @@
+# 에디터 설정
+/.idea/
+
+# 빌드 산출물
+/bin/
+
+# 외부 지문 분석 보고서.
+#
+# 공인 IP·시간대·설치 폰트·기기 사양이 그대로 담깁니다. 분석 페이지가
+# 그런 값을 화면에 표시하고, 우리는 본문을 통째로 저장하기 때문입니다.
+/external-report/
+
+# 임시 캡처
+/tmp-capture/
+/report.xml
+/.test.json
+/testdata/artifacts/

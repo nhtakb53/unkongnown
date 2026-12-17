@@ -1,0 +1,83 @@
+{
+  "label": "Go net/http (uTLS 없음)",
+  "captured_at": "2026-08-13T15:05:09.828193+09:00",
+  "network": {
+    "ja4": {
+      "ja4": "t13d1312h2_f57a46bbacb6_ab7e3b40a677",
+      "ja4_r": "t13d1312h2_1301,1302,1303,c009,c00a,c013,c014,c02b,c02c,c02f,c030,cca8,cca9_0005,000a,000b,000d,0012,0017,002b,0032,0033,ff01_0804,0403,0807,0805,0806,0401,0501,0601,0503,0603",
+      "protocol": "t",
+      "tls_version": "13",
+      "sni": "d",
+      "cipher_count": 13,
+      "extension_count": 12,
+      "alpn_chars": "h2",
+      "server_name": "localhost",
+      "alpn": [
+        "h2"
+      ]
+    },
+    "negotiated_alpn": "h2",
+    "negotiated_tls_version": 772,
+    "negotiated_cipher": "TLS_AES_128_GCM_SHA256",
+    "remote_addr": "127.0.0.1:54305"
+  },
+  "http2": {
+    "settings": [
+      {
+        "id": 2,
+        "name": "ENABLE_PUSH",
+        "value": 0
+      },
+      {
+        "id": 4,
+        "name": "INITIAL_WINDOW_SIZE",
+        "value": 4194304
+      },
+      {
+        "id": 5,
+        "name": "MAX_FRAME_SIZE",
+        "value": 16384
+      },
+      {
+        "id": 6,
+        "name": "MAX_HEADER_LIST_SIZE",
+        "value": 10485760
+      }
+    ],
+    "window_update": 1073741824,
+    "pseudo_header_order": [
+      ":authority",
+      ":method",
+      ":path",
+      ":scheme"
+    ],
+    "header_order": [
+      "accept-encoding",
+      "user-agent"
+    ],
+    "akamai": "2:0,4:4194304,5:16384,6:10485760|1073741824|0|a,m,p,s"
+  },
+  "http": {
+    "proto": "HTTP/2.0",
+    "method": "GET",
+    "host": "localhost:8443",
+    "path": "/",
+    "user_agent": "Go-http-client/2.0",
+    "header_names": [
+      "Accept-Encoding",
+      "User-Agent"
+    ],
+    "header_order": [
+      "accept-encoding",
+      "user-agent"
+    ],
+    "headers": {
+      "Accept-Encoding": [
+        "gzip"
+      ],
+      "User-Agent": [
+        "Go-http-client/2.0"
+      ]
+    }
+  }
+}

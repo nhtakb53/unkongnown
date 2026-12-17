@@ -1,0 +1,207 @@
+{
+  "label": "엔진 4",
+  "metrics": {
+    "requests": 16,
+    "duration_ms": 7545.4,
+    "connections": 3,
+    "reqs_per_conn": 5.33,
+    "interval_ms": {
+      "n": 15,
+      "min": 0,
+      "p50": 12.34,
+      "mean": 503.03,
+      "max": 5257.38
+    },
+    "burst_max": 7,
+    "navigations": 5,
+    "think_ms": {
+      "n": 4,
+      "min": 14.4,
+      "p50": 1316.49,
+      "mean": 1882.39,
+      "max": 5291.87
+    },
+    "kinds": {
+      "document": 5,
+      "empty": 1,
+      "image": 2,
+      "script": 4,
+      "style": 4
+    },
+    "conditional": 6,
+    "paths": [
+      "/",
+      "/s/app.css",
+      "/s/app.js",
+      "/s/pic.png",
+      "/favicon.ico",
+      "/item",
+      "/api/stock",
+      "/form",
+      "/submit",
+      "/done"
+    ]
+  },
+  "hits": [
+    {
+      "at": "2026-08-14T14:09:25.528786+09:00",
+      "conn_id": 1,
+      "method": "GET",
+      "path": "/",
+      "kind": "document",
+      "mode": "navigate",
+      "conditional": false,
+      "status": 200
+    },
+    {
+      "at": "2026-08-14T14:09:25.534702+09:00",
+      "conn_id": 1,
+      "method": "GET",
+      "path": "/s/app.css",
+      "kind": "style",
+      "mode": "no-cors",
+      "conditional": false,
+      "status": 200
+    },
+    {
+      "at": "2026-08-14T14:09:25.534831+09:00",
+      "conn_id": 1,
+      "method": "GET",
+      "path": "/s/app.js",
+      "kind": "script",
+      "mode": "no-cors",
+      "conditional": false,
+      "status": 200
+    },
+    {
+      "at": "2026-08-14T14:09:25.535133+09:00",
+      "conn_id": 1,
+      "method": "GET",
+      "path": "/s/pic.png",
+      "kind": "image",
+      "mode": "no-cors",
+      "conditional": false,
+      "status": 200
+    },
+    {
+      "at": "2026-08-14T14:09:25.547475+09:00",
+      "conn_id": 1,
+      "method": "GET",
+      "path": "/favicon.ico",
+      "kind": "image",
+      "mode": "no-cors",
+      "conditional": false,
+      "status": 200
+    },
+    {
+      "at": "2026-08-14T14:09:26.845276+09:00",
+      "conn_id": 2,
+      "method": "GET",
+      "path": "/item",
+      "kind": "document",
+      "mode": "navigate",
+      "conditional": false,
+      "status": 200
+    },
+    {
+      "at": "2026-08-14T14:09:26.871199+09:00",
+      "conn_id": 2,
+      "method": "GET",
+      "path": "/s/app.js",
+      "kind": "script",
+      "mode": "no-cors",
+      "conditional": true,
+      "status": 304
+    },
+    {
+      "at": "2026-08-14T14:09:26.8712+09:00",
+      "conn_id": 2,
+      "method": "GET",
+      "path": "/s/app.css",
+      "kind": "style",
+      "mode": "no-cors",
+      "conditional": true,
+      "status": 304
+    },
+    {
+      "at": "2026-08-14T14:09:26.871855+09:00",
+      "conn_id": 2,
+      "method": "GET",
+      "path": "/api/stock",
+      "kind": "empty",
+      "mode": "cors",
+      "conditional": false,
+      "status": 200
+    },
+    {
+      "at": "2026-08-14T14:09:27.752062+09:00",
+      "conn_id": 2,
+      "method": "GET",
+      "path": "/form",
+      "kind": "document",
+      "mode": "navigate",
+      "conditional": false,
+      "status": 200
+    },
+    {
+      "at": "2026-08-14T14:09:27.786533+09:00",
+      "conn_id": 3,
+      "method": "GET",
+      "path": "/s/app.css",
+      "kind": "style",
+      "mode": "no-cors",
+      "conditional": true,
+      "status": 304
+    },
+    {
+      "at": "2026-08-14T14:09:27.786551+09:00",
+      "conn_id": 3,
+      "method": "GET",
+      "path": "/s/app.js",
+      "kind": "script",
+      "mode": "no-cors",
+      "conditional": true,
+      "status": 304
+    },
+    {
+      "at": "2026-08-14T14:09:33.043943+09:00",
+      "conn_id": 3,
+      "method": "POST",
+      "path": "/submit",
+      "kind": "document",
+      "mode": "navigate",
+      "conditional": false,
+      "status": 303
+    },
+    {
+      "at": "2026-08-14T14:09:33.058348+09:00",
+      "conn_id": 3,
+      "method": "GET",
+      "path": "/done",
+      "kind": "document",
+      "mode": "navigate",
+      "conditional": false,
+      "status": 200
+    },
+    {
+      "at": "2026-08-14T14:09:33.074205+09:00",
+      "conn_id": 3,
+      "method": "GET",
+      "path": "/s/app.css",
+      "kind": "style",
+      "mode": "no-cors",
+      "conditional": true,
+      "status": 304
+    },
+    {
+      "at": "2026-08-14T14:09:33.07421+09:00",
+      "conn_id": 3,
+      "method": "GET",
+      "path": "/s/app.js",
+      "kind": "script",
+      "mode": "no-cors",
+      "conditional": true,
+      "status": 304
+    }
+  ]
+}

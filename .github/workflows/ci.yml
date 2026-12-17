@@ -1,0 +1,229 @@
+# unkongnown CI
+#
+# 왜 두 갈래인가
+#
+# 이 저장소의 테스트 대부분은 진짜 Chrome을 띄웁니다. 브라우저가 없는
+# 환경에서 그 테스트들이 통째로 건너뛰어지면, 초록불이 떠도 실제로 검증된
+# 것은 절반뿐입니다. 그것을 눈치채지 못하는 것이 가장 나쁩니다.
+#
+# 그래서 브라우저 없는 갈래와 있는 갈래를 나누고, 있는 갈래에서는
+# 건너뛴 테스트가 있으면 실패시킵니다.
+#
+# 왜 러너를 ubuntu-24.04로 못 박는가
+#
+# ubuntu-latest는 2026-10-19부터 Ubuntu 26으로 넘어갑니다. 아래 샌드박스
+# 우회는 24.04에서 잰 것이고, 같은 때 Chrome도 156으로 올라옵니다. 둘이
+# 한꺼번에 바뀌면 빨간불이 어느 쪽 때문인지 가를 수 없습니다. 하나씩
+# 옮깁니다.
+
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 빠른 갈래. 브라우저 없이 도는 것만 봅니다.
+  quick:
+    name: 빌드·정적검사·단위테스트
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: 포맷
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "gofmt가 필요한 파일:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: 빌드
+        run: go build ./...
+
+      - name: vet
+        run: go vet ./...
+
+      - name: 단위 테스트 (-short, 브라우저 없음)
+        run: go test ./... -short -count=1 -timeout 10m
+
+  # 본 갈래. 진짜 Chrome으로 전부 돌립니다.
+  full:
+    name: 전체 테스트 (Chrome)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      # setup-chrome은 v1에 둡니다. v2는 채널 이름(stable)으로 설치할 때
+      # 공식 설치본 대신 Chrome for Testing을 받는데, CfT는 사람이 쓰는
+      # Chrome과 다른 브라우저입니다. 154·156 모두 확장 0x12e0이 하나 더
+      # 붙어 JA4가 바뀌고(1517→1518), 로케일을 받는 방식도 달라
+      # Accept-Language가 한 개만 나갑니다(2026-10-21 실측).
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+        with:
+          chrome-version: stable
+
+      # ubuntu-24.04는 권한 없는 user namespace를 막습니다(AppArmor).
+      # Chrome 샌드박스가 그것을 쓰므로 기동 즉시 죽고, DevToolsActivePort를
+      # 남기지 못합니다. 실제로 브라우저를 띄우는 테스트 155건이 전부
+      # "20초 안에 CDP 엔드포인트가 준비되지 않음"으로 실패했습니다.
+      #
+      # --no-sandbox로 우회하지 않습니다. 플래그 조합 자체가 지문이라,
+      # 그러면 CI가 재는 브라우저가 사람이 쓰는 브라우저와 달라집니다.
+      # 고쳐야 할 것은 우리 브라우저가 아니라 러너입니다.
+      - name: Chrome 샌드박스 허용
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      # 헤드풀로 재는 항목이 있습니다(navigator.webdriver 대조, 기준선 대비
+      # 차이). 러너에는 화면이 없으므로 가상 디스플레이를 띄웁니다.
+      # 헤드리스로 바꾸면 그 측정 자체가 사라집니다.
+      - name: 가상 디스플레이
+        run: |
+          Xvfb :99 -screen 0 1920x1080x24 &
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
+          # 떴는지 확인합니다. 배경으로 던져 놓기만 하면 실패해도 이
+          # 단계는 초록으로 끝나고, 한참 뒤에 헤드풀 테스트가 엉뚱한
+          # 이유로 죽습니다.
+          for _ in $(seq 20); do
+            [ -S /tmp/.X11-unix/X99 ] && exit 0
+            sleep 0.5
+          done
+          echo "가상 디스플레이가 뜨지 않았습니다"; exit 1
+
+      # setup-chrome은 표준 경로가 아닌 곳에 설치합니다. 런처가 보는
+      # 환경변수로 정확히 짚어 줘야 합니다 — 못 찾으면 브라우저 테스트가
+      # 통째로 건너뛰어집니다.
+      - name: Chrome 확인
+        run: |
+          "${{ steps.chrome.outputs.chrome-path }}" --version
+          echo "UNKONGNOWN_CHROME=${{ steps.chrome.outputs.chrome-path }}" >> "$GITHUB_ENV"
+
+      - name: 빌드
+        run: go build -o bin/unkongnown ./cmd/unkongnown
+
+      # 종료 코드를 살려 둡니다. 파이프로 바로 넘기면 파이프 끝의 코드만
+      # 남아 실패가 초록불이 됩니다.
+      - name: 테스트
+        id: test
+        run: |
+          set +e
+          go test -json ./... -count=1 -timeout 40m > test.json
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          set -e
+
+      - name: JUnit 리포트
+        if: always()
+        run: |
+          ./bin/unkongnown junit \
+            -i test.json -o report.xml \
+            -artifacts testdata/artifacts -name unkongnown
+
+      # 실패한 브라우저 테스트가 남긴 화면·HTML·요약입니다.
+      - name: 실패 증거 올리기
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: 실패-증거
+          path: |
+            report.xml
+            testdata/artifacts/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # 브라우저가 있는데도 건너뛴 테스트가 있으면 무언가 잘못된 것입니다.
+      # 초록불인데 실제로는 안 돈 상태를 막습니다.
+      - name: 건너뛴 테스트 확인
+        if: always()
+        run: |
+          # Test 필드가 있는 것만 셉니다. 테스트 파일이 없는 패키지도
+          # skip을 내보내는데, 그것은 건너뛴 것이 아니라 잴 것이 없는
+          # 것입니다. 구분하지 않으면 CI가 늘 빨갛습니다.
+          skipped=$(grep '"Action":"skip"' test.json | grep -c '"Test":' || true)
+          if [ "$skipped" -gt 0 ]; then
+            echo "Chrome이 있는데 테스트 $skipped건이 건너뛰어졌습니다:"
+            grep '"Action":"skip"' test.json | grep '"Test":' | head -20
+            exit 1
+          fi
+          echo "건너뛴 테스트 없음"
+
+      - name: 테스트 결과 반영
+        if: always()
+        run: exit ${{ steps.test.outputs.code }}
+
+  # 경합 검출은 느리므로 따로 돌립니다.
+  race:
+    name: 경합 검출
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      # setup-chrome은 v1에 둡니다. v2는 채널 이름(stable)으로 설치할 때
+      # 공식 설치본 대신 Chrome for Testing을 받는데, CfT는 사람이 쓰는
+      # Chrome과 다른 브라우저입니다. 154·156 모두 확장 0x12e0이 하나 더
+      # 붙어 JA4가 바뀌고(1517→1518), 로케일을 받는 방식도 달라
+      # Accept-Language가 한 개만 나갑니다(2026-10-21 실측).
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+        with:
+          chrome-version: stable
+
+      # ubuntu-24.04는 권한 없는 user namespace를 막습니다(AppArmor).
+      # Chrome 샌드박스가 그것을 쓰므로 기동 즉시 죽고, DevToolsActivePort를
+      # 남기지 못합니다. 실제로 브라우저를 띄우는 테스트 155건이 전부
+      # "20초 안에 CDP 엔드포인트가 준비되지 않음"으로 실패했습니다.
+      #
+      # --no-sandbox로 우회하지 않습니다. 플래그 조합 자체가 지문이라,
+      # 그러면 CI가 재는 브라우저가 사람이 쓰는 브라우저와 달라집니다.
+      # 고쳐야 할 것은 우리 브라우저가 아니라 러너입니다.
+      - name: Chrome 샌드박스 허용
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      # 헤드풀로 재는 항목이 있습니다(navigator.webdriver 대조, 기준선 대비
+      # 차이). 러너에는 화면이 없으므로 가상 디스플레이를 띄웁니다.
+      # 헤드리스로 바꾸면 그 측정 자체가 사라집니다.
+      - name: 가상 디스플레이
+        run: |
+          Xvfb :99 -screen 0 1920x1080x24 &
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
+          # 떴는지 확인합니다. 배경으로 던져 놓기만 하면 실패해도 이
+          # 단계는 초록으로 끝나고, 한참 뒤에 헤드풀 테스트가 엉뚱한
+          # 이유로 죽습니다.
+          for _ in $(seq 20); do
+            [ -S /tmp/.X11-unix/X99 ] && exit 0
+            sleep 0.5
+          done
+          echo "가상 디스플레이가 뜨지 않았습니다"; exit 1
+
+      - name: 경합 검출 테스트
+        env:
+          UNKONGNOWN_CHROME: ${{ steps.chrome.outputs.chrome-path }}
+        run: go test ./... -race -count=1 -timeout 40m

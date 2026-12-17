@@ -1,0 +1,262 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>unkongnown behavior probe</title>
+<style>
+ :root{color-scheme:light dark}
+ body{font:14px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;margin:2rem;max-width:52rem}
+ h1{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;opacity:.5;margin:0 0 1.2rem}
+ ol{padding-left:1.2rem;opacity:.8}
+ li{margin:.3rem 0}
+ #stage{margin:2rem 0;padding:2rem;border:1px dashed rgba(128,128,128,.4);border-radius:8px}
+ #target{padding:.7rem 1.6rem;font:inherit;cursor:pointer}
+ #field{margin-top:1.4rem;padding:.6rem;font:inherit;width:18rem;display:block}
+ #status{padding:.7rem 1rem;border-left:3px solid currentColor;opacity:.75}
+ #status.done{border-color:#2a2;opacity:1}
+ #status.fail{border-color:#c33;opacity:1}
+ table{border-collapse:collapse;width:100%;font-size:12px;margin-top:1.4rem}
+ td{padding:.25rem .6rem .25rem 0;border-bottom:1px solid rgba(128,128,128,.18)}
+ td:first-child{white-space:nowrap;opacity:.6;width:1%}
+</style>
+
+<h1>unkongnown behavior probe</h1>
+
+<ol>
+  <li>아래 버튼을 누르세요.</li>
+  <li>입력란에 아무 글자나 치세요.</li>
+  <li>잠시 기다리면 자동으로 전송됩니다.</li>
+</ol>
+
+<div id="stage">
+  <button id="target">누르기</button>
+  <input id="field" placeholder="여기에 입력">
+</div>
+
+<p id="status">기록 중…</p>
+<table id="out"></table>
+
+<script id="wk-config" type="application/json">__WK_CONFIG__</script>
+<script>
+(() => {
+  "use strict";
+
+  const cfg = JSON.parse(document.getElementById("wk-config").textContent);
+
+  // ------------------------------------------------------------ 원시 기록
+  //
+  // 판단은 나중에 하고, 지금은 일어난 일을 그대로 모읍니다.
+  // performance.now()는 Date.now()보다 해상도가 높고 시스템 시계 변경에
+  // 영향받지 않습니다.
+
+  const moves = [];   // {x, y, t}
+  const clicks = [];  // {t, downT, upT, movesBefore}
+  const keys = [];    // {t, downT, upT, key}
+
+  let downAt = null;
+  const keyDownAt = new Map();
+
+  addEventListener("mousemove", (e) => {
+    moves.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+  }, { passive: true, capture: true });
+
+  addEventListener("mousedown", () => { downAt = performance.now(); },
+    { passive: true, capture: true });
+
+  addEventListener("mouseup", () => {
+    const up = performance.now();
+    clicks.push({ downT: downAt ?? up, upT: up, movesBefore: moves.length });
+    downAt = null;
+  }, { passive: true, capture: true });
+
+  addEventListener("keydown", (e) => {
+    if (!keyDownAt.has(e.code)) keyDownAt.set(e.code, performance.now());
+  }, { passive: true, capture: true });
+
+  addEventListener("keyup", (e) => {
+    const up = performance.now();
+    const down = keyDownAt.get(e.code) ?? up;
+    keyDownAt.delete(e.code);
+    keys.push({ downT: down, upT: up, key: e.key });
+  }, { passive: true, capture: true });
+
+  // ------------------------------------------------------------ 통계
+
+  const mean = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
+  const stddev = (a) => {
+    if (a.length < 2) return 0;
+    const m = mean(a);
+    return Math.sqrt(mean(a.map((x) => (x - m) ** 2)));
+  };
+  const round = (x, d = 2) => {
+    const f = 10 ** d;
+    return Math.round(x * f) / f;
+  };
+  const percentile = (a, p) => {
+    if (!a.length) return 0;
+    const s = [...a].sort((x, y) => x - y);
+    return s[Math.min(s.length - 1, Math.floor(p * s.length))];
+  };
+
+  // 속도 계산에서 버릴 최소 시간 간격(ms).
+  //
+  // mousemove 두 개가 거의 같은 시각에 찍히면 거리÷0에 가까워져 속도가
+  // 발산합니다. 실제로 첫 측정에서 376,000 px/s 같은 물리적으로 불가능한
+  // 값이 나왔습니다. 타이밍 양자화 노이즈이므로 잘라냅니다.
+  const MIN_DT_MS = 1;
+
+  function mouseStats() {
+    const out = { "mouse.event_count": moves.length };
+    if (moves.length < 2) {
+      // 순간이동 클릭이면 여기로 옵니다. 이동 기록이 없다는 것 자체가 답입니다.
+      return out;
+    }
+
+    let path = 0;
+    const speeds = [];
+    const gaps = [];
+    let turns = 0;
+    let prevAngle = null;
+
+    for (let i = 1; i < moves.length; i++) {
+      const a = moves[i - 1], b = moves[i];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy);
+      const dt = b.t - a.t;
+
+      path += dist;
+      gaps.push(dt);
+      if (dt >= MIN_DT_MS) speeds.push((dist / dt) * 1000); // px/s
+
+      if (dist > 0.5) {
+        const angle = Math.atan2(dy, dx);
+        if (prevAngle !== null) {
+          // 진행 방향이 45도 넘게 꺾이면 방향 전환으로 셉니다.
+          let diff = Math.abs(angle - prevAngle);
+          if (diff > Math.PI) diff = 2 * Math.PI - diff;
+          if (diff > Math.PI / 4) turns++;
+        }
+        prevAngle = angle;
+      }
+    }
+
+    const first = moves[0], last = moves[moves.length - 1];
+    const straight = Math.hypot(last.x - first.x, last.y - first.y);
+
+    out["mouse.path_length"] = round(path, 1);
+    out["mouse.straight_distance"] = round(straight, 1);
+    // 효율 1.0은 완벽한 직선입니다. 사람 손은 그렇게 움직이지 않습니다.
+    out["mouse.efficiency"] = path > 0 ? round(straight / path, 3) : null;
+    // 평균·최댓값 대신 중앙값과 p95를 씁니다. 남은 노이즈 하나가
+    // 평균 전체를 끌어올리는 것을 막기 위해서입니다.
+    out["mouse.speed_median"] = round(percentile(speeds, 0.5), 1);
+    out["mouse.speed_p95"] = round(percentile(speeds, 0.95), 1);
+    out["mouse.speed_samples"] = speeds.length;
+    out["mouse.direction_changes"] = turns;
+    out["mouse.duration_ms"] = round(last.t - first.t, 1);
+    // 100ms 넘는 멈춤. 사람은 목표를 재조준하며 멈칫합니다.
+    out["mouse.pause_count"] = gaps.filter((g) => g > 100).length;
+    out["mouse.interval_mean_ms"] = round(mean(gaps), 2);
+    return out;
+  }
+
+  function clickStats() {
+    const out = { "click.count": clicks.length };
+    if (!clicks.length) return out;
+
+    const dwells = clicks.map((c) => c.upT - c.downT);
+    out["click.dwell_mean_ms"] = round(mean(dwells), 2);
+    out["click.dwell_stddev_ms"] = round(stddev(dwells), 2);
+    // 클릭 직전까지 몇 번이나 움직였는가. 순간이동이면 0입니다.
+    out["click.moves_before_first"] = clicks[0].movesBefore;
+    return out;
+  }
+
+  function keyStats() {
+    const out = { "key.count": keys.length };
+    if (keys.length < 2) return out;
+
+    const dwells = keys.map((k) => k.upT - k.downT);
+
+    // keys는 keyup 순서로 쌓입니다. 사람은 앞 키를 떼기 전에 다음 키를
+    // 누르는 일이 잦아서, 그대로 빼면 간격이 음수가 나옵니다.
+    // 실제로 사람 표본에서 -89.7ms가 관측됐습니다. 누른 시각 순으로
+    // 정렬한 뒤 계산해야 합니다.
+    const byDown = [...keys].sort((a, b) => a.downT - b.downT);
+    const intervals = [];
+    for (let i = 1; i < byDown.length; i++) {
+      intervals.push(byDown[i].downT - byDown[i - 1].downT);
+    }
+
+    out["key.dwell_mean_ms"] = round(mean(dwells), 2);
+    out["key.dwell_stddev_ms"] = round(stddev(dwells), 2);
+    out["key.interval_mean_ms"] = round(mean(intervals), 2);
+    // 표준편차 0은 기계입니다. 사람은 글자마다 리듬이 다릅니다.
+    out["key.interval_stddev_ms"] = round(stddev(intervals), 2);
+    out["key.interval_min_ms"] = round(Math.min(...intervals), 2);
+    return out;
+  }
+
+  // ------------------------------------------------------------ 전송
+
+  const status = document.getElementById("status");
+  let clicked = false;
+  let sent = false;
+  let idleTimer = null;
+
+  document.getElementById("target").addEventListener("click", () => {
+    clicked = true;
+    status.textContent = "버튼 눌림 — 이제 입력란에 글자를 치세요.";
+  });
+
+  // 입력이 끝났다고 판단하기까지 기다리는 시간.
+  //
+  // 900ms로 두었더니 중간에 잠깐 멈추는 것만으로 타이핑 도중에 전송돼
+  // 표본이 잘렸습니다. 사람도 단어 사이에 1초쯤 생각하는 일이 흔하므로
+  // 넉넉히 잡습니다.
+  const IDLE_MS = 2500;
+
+  document.getElementById("field").addEventListener("input", () => {
+    if (!clicked) return;
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(submit, IDLE_MS);
+  });
+
+  // 아무 조작도 없이 방치되는 경우를 대비한 상한.
+  setTimeout(() => submit(), 60000);
+
+  async function submit() {
+    if (sent) return;
+    sent = true;
+    clearTimeout(idleTimer);
+
+    const probes = {
+      ...mouseStats(),
+      ...clickStats(),
+      ...keyStats(),
+      "behavior.completed": clicked && keys.length > 0,
+    };
+
+    status.textContent = "전송 중…";
+    try {
+      const res = await fetch("/collect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: cfg.token, probes, errors: {} }),
+      });
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+      status.textContent = `기록 완료 — 지표 ${Object.keys(probes).length}개. 이 탭은 닫아도 됩니다.`;
+      status.className = "done";
+    } catch (e) {
+      status.textContent = `전송 실패: ${e}`;
+      status.className = "fail";
+    }
+
+    const table = document.getElementById("out");
+    for (const k of Object.keys(probes).sort()) {
+      const tr = table.insertRow();
+      tr.insertCell().textContent = k;
+      tr.insertCell().textContent = String(probes[k]);
+    }
+  }
+})();
+</script>

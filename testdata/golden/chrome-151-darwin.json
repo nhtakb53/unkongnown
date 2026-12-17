@@ -1,0 +1,260 @@
+{
+  "label": "Chrome 151 수동 (골든)",
+  "captured_at": "2026-08-13T16:23:38.417926+09:00",
+  "network": {
+    "ja4": {
+      "ja4": "t13d1516h2_8daaf6152771_806a8c22fdea",
+      "ja4_r": "t13d1516h2_002f,0035,009c,009d,1301,1302,1303,c013,c014,c02b,c02c,c02f,c030,cca8,cca9_0005,000a,000b,000d,0012,0017,001b,0023,002b,002d,0033,44cd,fe0d,ff01_0904,0905,0906,0403,0804,0401,0503,0805,0501,0806,0601",
+      "protocol": "t",
+      "tls_version": "13",
+      "sni": "d",
+      "cipher_count": 15,
+      "extension_count": 16,
+      "alpn_chars": "h2",
+      "server_name": "wk-probe.localhost",
+      "alpn": [
+        "h2",
+        "http/1.1"
+      ]
+    },
+    "negotiated_alpn": "h2",
+    "negotiated_tls_version": 772,
+    "negotiated_cipher": "TLS_AES_128_GCM_SHA256",
+    "remote_addr": "127.0.0.1:50897"
+  },
+  "http2": {
+    "settings": [
+      {
+        "id": 1,
+        "name": "HEADER_TABLE_SIZE",
+        "value": 65536
+      },
+      {
+        "id": 2,
+        "name": "ENABLE_PUSH",
+        "value": 0
+      },
+      {
+        "id": 4,
+        "name": "INITIAL_WINDOW_SIZE",
+        "value": 6291456
+      },
+      {
+        "id": 6,
+        "name": "MAX_HEADER_LIST_SIZE",
+        "value": 262144
+      }
+    ],
+    "window_update": 15663105,
+    "pseudo_header_order": [
+      ":method",
+      ":authority",
+      ":scheme",
+      ":path"
+    ],
+    "header_order": [
+      "sec-ch-ua",
+      "sec-ch-ua-mobile",
+      "sec-ch-ua-platform",
+      "upgrade-insecure-requests",
+      "user-agent",
+      "accept",
+      "sec-fetch-site",
+      "sec-fetch-mode",
+      "sec-fetch-user",
+      "sec-fetch-dest",
+      "accept-encoding",
+      "accept-language",
+      "priority"
+    ],
+    "akamai": "1:65536,2:0,4:6291456,6:262144|15663105|0|m,a,s,p"
+  },
+  "http": {
+    "proto": "HTTP/2.0",
+    "method": "GET",
+    "host": "wk-probe.localhost:8443",
+    "path": "/",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "header_names": [
+      "Accept",
+      "Accept-Encoding",
+      "Accept-Language",
+      "Priority",
+      "Sec-Ch-Ua",
+      "Sec-Ch-Ua-Mobile",
+      "Sec-Ch-Ua-Platform",
+      "Sec-Fetch-Dest",
+      "Sec-Fetch-Mode",
+      "Sec-Fetch-Site",
+      "Sec-Fetch-User",
+      "Upgrade-Insecure-Requests",
+      "User-Agent"
+    ],
+    "header_order": [
+      "sec-ch-ua",
+      "sec-ch-ua-mobile",
+      "sec-ch-ua-platform",
+      "upgrade-insecure-requests",
+      "user-agent",
+      "accept",
+      "sec-fetch-site",
+      "sec-fetch-mode",
+      "sec-fetch-user",
+      "sec-fetch-dest",
+      "accept-encoding",
+      "accept-language",
+      "priority"
+    ],
+    "headers": {
+      "Accept": [
+        "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+      ],
+      "Accept-Encoding": [
+        "gzip, deflate, br, zstd"
+      ],
+      "Accept-Language": [
+        "ko,en-US;q=0.9,en;q=0.8"
+      ],
+      "Priority": [
+        "u=0, i"
+      ],
+      "Sec-Ch-Ua": [
+        "\"Not=A?Brand\";v=\"99\", \"Google Chrome\";v=\"151\", \"Chromium\";v=\"151\""
+      ],
+      "Sec-Ch-Ua-Mobile": [
+        "?0"
+      ],
+      "Sec-Ch-Ua-Platform": [
+        "\"macOS\""
+      ],
+      "Sec-Fetch-Dest": [
+        "document"
+      ],
+      "Sec-Fetch-Mode": [
+        "navigate"
+      ],
+      "Sec-Fetch-Site": [
+        "none"
+      ],
+      "Sec-Fetch-User": [
+        "?1"
+      ],
+      "Upgrade-Insecure-Requests": [
+        "1"
+      ],
+      "User-Agent": [
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36"
+      ]
+    }
+  },
+  "js": {
+    "probes": {
+      "audio.hash": "2e64187e",
+      "audio.sample_rate": 48000,
+      "automation.known_globals": [],
+      "automation.suspicious_document_keys": [],
+      "automation.suspicious_globals": [],
+      "canvas.hash": "8927ef1d",
+      "canvas.to_data_url_native": true,
+      "cdp.error_stack_getter": false,
+      "cdp.proto_proxy_trap": false,
+      "env.chrome_keys": [
+        "app",
+        "csi",
+        "loadTimes"
+      ],
+      "env.chrome_object": "object",
+      "env.chrome_runtime": "undefined",
+      "env.has_focus": true,
+      "env.locale": "ko",
+      "env.prefers_dark": true,
+      "env.prefers_reduced_motion": false,
+      "env.timezone": "Asia/Seoul",
+      "env.timezone_offset": -540,
+      "env.visibility_state": "visible",
+      "fonts.present": [
+        "Arial",
+        "Arial Black",
+        "Arial Narrow",
+        "Comic Sans MS",
+        "Courier New",
+        "Georgia",
+        "Helvetica",
+        "Helvetica Neue",
+        "Impact",
+        "Lucida Grande",
+        "Menlo",
+        "Monaco",
+        "Palatino",
+        "Tahoma",
+        "Times New Roman",
+        "Trebuchet MS",
+        "Verdana",
+        "AppleGothic",
+        "Apple SD Gothic Neo",
+        "NanumGothic"
+      ],
+      "media.device_kinds": [
+        "audioinput",
+        "audiooutput",
+        "videoinput"
+      ],
+      "native.enumerate_devices": true,
+      "native.permissions_query": true,
+      "navigator.connection": "4g/10/50",
+      "navigator.cookie_enabled": true,
+      "navigator.device_memory": 16,
+      "navigator.hardware_concurrency": 10,
+      "navigator.language": "ko",
+      "navigator.languages": [
+        "ko",
+        "en-US",
+        "en"
+      ],
+      "navigator.max_touch_points": 0,
+      "navigator.mime_type_count": 2,
+      "navigator.pdf_viewer_enabled": true,
+      "navigator.platform": "MacIntel",
+      "navigator.plugin_count": 5,
+      "navigator.plugin_names": [
+        "PDF Viewer",
+        "Chrome PDF Viewer",
+        "Chromium PDF Viewer",
+        "Microsoft Edge PDF Viewer",
+        "WebKit built-in PDF"
+      ],
+      "navigator.ua_data_brands": [
+        "Chromium 151",
+        "Google Chrome 151",
+        "Not=A?Brand 99"
+      ],
+      "navigator.ua_data_mobile": false,
+      "navigator.ua_data_platform": "macOS",
+      "navigator.user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+      "navigator.vendor": "Google Inc.",
+      "navigator.webdriver": false,
+      "notification.permission": "default",
+      "permissions.notifications": "prompt",
+      "screen.avail_size": "2560x1410",
+      "screen.color_depth": 24,
+      "screen.device_pixel_ratio": 2,
+      "screen.orientation": "landscape-primary",
+      "screen.pixel_depth": 24,
+      "screen.size": "2560x1440",
+      "webdriver.descriptor": "native-getter",
+      "webgl.available": true,
+      "webgl.extension_count": 36,
+      "webgl.get_parameter_native": true,
+      "webgl.max_texture_size": 16384,
+      "webgl.renderer": "WebKit WebGL",
+      "webgl.shading_language": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+      "webgl.unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "webgl.unmasked_vendor": "Google Inc. (Apple)",
+      "webgl.vendor": "WebKit",
+      "webgl.version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "window.chrome_height": 121,
+      "window.inner_size": "2560x1289",
+      "window.outer_size": "2560x1410"
+    }
+  }
+}

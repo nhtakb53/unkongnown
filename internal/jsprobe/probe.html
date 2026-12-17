@@ -1,0 +1,452 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>unkongnown probe</title>
+<style>
+ :root{color-scheme:light dark}
+ body{font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;margin:2rem;max-width:60rem}
+ h1{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;opacity:.5;margin:0 0 1.4rem}
+ #status{padding:.7rem 1rem;border-left:3px solid currentColor;opacity:.75;margin:0 0 1.4rem}
+ #status.done{border-color:#2a2;opacity:1}
+ #status.fail{border-color:#c33;opacity:1}
+ table{border-collapse:collapse;width:100%;font-size:12px}
+ td{padding:.25rem .6rem .25rem 0;vertical-align:top;border-bottom:1px solid rgba(128,128,128,.18)}
+ td:first-child{white-space:nowrap;opacity:.6;width:1%}
+ td:last-child{word-break:break-word}
+ .warn{color:#c33}
+</style>
+
+<h1>unkongnown probe</h1>
+<p id="status">측정 중…</p>
+<table id="out"></table>
+
+<script id="wk-config" type="application/json">__WK_CONFIG__</script>
+<script>
+(async () => {
+  "use strict";
+
+  const cfg = JSON.parse(document.getElementById("wk-config").textContent);
+  const probes = {};
+  const errors = {};
+
+  // run/runAsync는 프로브 하나가 던져도 나머지가 계속 돌게 감쌉니다.
+  // 브라우저마다 없는 API가 있으므로 실패는 정상적인 결과의 일부입니다.
+  const run = (name, fn) => {
+    try { probes[name] = fn(); } catch (e) { errors[name] = String(e); }
+  };
+  const runAsync = async (name, fn) => {
+    try { probes[name] = await fn(); } catch (e) { errors[name] = String(e); }
+  };
+
+  // ---------------------------------------------------------------- 유틸
+
+  // fnv1a는 문자열을 32비트 해시로 줄입니다. 캔버스/오디오 지문처럼
+  // 긴 출력을 짧고 비교 가능한 값으로 만들 때 씁니다.
+  const fnv1a = (s) => {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h.toString(16).padStart(8, "0");
+  };
+
+  // isNative는 함수가 진짜 네이티브 구현인지 봅니다.
+  // JS 셰임으로 덮어쓴 속성은 toString이 [native code]가 아닙니다.
+  const isNative = (fn) => {
+    try {
+      return /\{\s*\[native code\]\s*\}/.test(Function.prototype.toString.call(fn));
+    } catch { return null; }
+  };
+
+  // ------------------------------------------------- 3층: CDP 프로토콜 지문
+  //
+  // 판정이 실제로 갈리는 층입니다. 플래그를 끄면 되는 문제가 아니라,
+  // CDP의 Runtime 도메인이 켜져 있다는 사실 자체의 물리적 부작용입니다.
+  //
+  // Runtime.enable이 호출되면 V8 인스펙터가 console 인자를 DevTools에
+  // 미리보기로 보여주려고 직렬화합니다. 그런데 "객체 안을 들여다보는 행위"는
+  // JS에서 관측 가능한 동작입니다.
+  //
+  // 주의: 사람이 DevTools를 열어둔 상태에서도 동일하게 참이 됩니다.
+  // 골든을 캡처할 때는 반드시 DevTools를 닫아야 합니다.
+
+  // 세 기법을 모두 남깁니다. 앞의 둘은 죽었지만 지우지 않습니다 — 언제
+  // 어떤 이유로 막혔는지가 기록이고, 골든의 키도 그대로 유지됩니다.
+  //
+  //   error_stack_getter   Chrome ~137 (2025-05 V8 패치)까지 유효
+  //   proto_proxy_trap     Chrome 151까지 유효, 152(V8 15.2)에서 막힘
+  //   prepare_stack_trace  Chrome 152에서 실측으로 유효 (2026-09-07)
+  //
+  // 셋 중 하나라도 참이면 3층이 열린 것입니다.
+
+  // 고전 기법 — Error의 stack 접근자.
+  // 인스펙터의 descriptionForError()가 object->Get()으로 stack을 읽었습니다.
+  // 2025년 5월 V8 패치(getErrorProperty)가 사용자 getter를 건너뛰게 되어
+  // 인스턴스에 직접 건 getter는 더 이상 불리지 않습니다.
+  run("cdp.error_stack_getter", () => {
+    let fired = false;
+    const e = new Error();
+    Object.defineProperty(e, "stack", {
+      configurable: true,
+      get() { fired = true; return ""; },
+    });
+    console.debug(e);
+    return fired;
+  });
+
+  // Chrome 151까지 유효했던 기법 — 프로토타입 체인에 걸린 Proxy.
+  //
+  // obj 자체는 평범한 객체라 인스펙터의 Proxy 가드를 통과했습니다. 그런데
+  // DebugPropertyIterator가 프로토타입까지 키를 훑으면서 Proxy에 닿고,
+  // ECMAScript 명세상 own keys 조회는 ownKeys 트랩을 반드시 호출해야 합니다.
+  // 출력이 필요 없는 console.groupEnd조차 전체 프리뷰를 생성합니다.
+  //
+  // V8 15.2(Chrome 152)가 AdvanceToPrototype()에서 체인 위의 Proxy를 전부
+  // 건너뛰도록 바뀌어 트랩이 더 이상 불리지 않습니다. ownKeys뿐 아니라
+  // getOwnPropertyDescriptor·has·getPrototypeOf 트랩도 실측으로 전부 조용합니다.
+  run("cdp.proto_proxy_trap", () => {
+    let fired = false;
+    const trap = new Proxy({}, {
+      ownKeys() { fired = true; return []; },
+    });
+    console.groupEnd(Object.create(trap));
+    return fired;
+  });
+
+  // 현재 유효한 기법 — Error.prepareStackTrace 훅.
+  //
+  // V8은 오류의 stack 문자열을 게으르게 만듭니다. 처음 stack을 읽는 순간
+  // 포맷하고, 그때 Error.prepareStackTrace가 함수면 그것을 부릅니다.
+  // 인스펙터의 descriptionForError()는 사용자 getter는 건너뛰지만 V8 자체의
+  // stack 접근자는 그대로 읽으므로(getErrorProperty → isBuiltinGetter),
+  // 그 읽기가 포맷을 일으키고 포맷이 우리 훅을 부릅니다.
+  //
+  // 조건: 오류를 만든 뒤 stack을 한 번도 읽지 않은 상태여야 합니다.
+  // 한 번 읽히면 문자열이 캐시되어 훅이 다시 불리지 않습니다.
+  // 훅은 전역이므로 페이지가 이미 걸어둔 것을 반드시 되돌립니다.
+  run("cdp.prepare_stack_trace", () => {
+    let fired = false;
+    const err = new Error();
+    const prev = Object.getOwnPropertyDescriptor(Error, "prepareStackTrace");
+    Error.prepareStackTrace = () => { fired = true; return ""; };
+    try {
+      console.groupEnd(err);
+    } finally {
+      if (prev) Object.defineProperty(Error, "prepareStackTrace", prev);
+      else delete Error.prepareStackTrace;
+    }
+    return fired;
+  });
+
+  // ------------------------------------------------- 2층: 자동화 흔적
+
+  // 알려진 자동화 도구의 전역 이름들.
+  const KNOWN_GLOBALS = [
+    "__playwright__binding__", "__pwInitScripts", "__playwright_target__",
+    "__puppeteer_evaluation_script__", "__nightmare",
+    "_selenium", "callSelenium", "_Selenium_IDE_Recorder",
+    "__webdriver_evaluate", "__selenium_evaluate", "__fxdriver_evaluate",
+    "__driver_evaluate", "__webdriver_script_fn", "__webdriver_script_func",
+    "__driver_unwrapped", "__webdriver_unwrapped", "__selenium_unwrapped",
+    "__fxdriver_unwrapped", "__$webdriverAsyncExecutor",
+    "domAutomation", "domAutomationController", "_phantom", "phantom",
+    "callPhantom", "spawn", "emit", "Buffer",
+  ];
+
+  run("automation.known_globals", () =>
+    KNOWN_GLOBALS.filter((k) => k in window).sort());
+
+  // 이름이 알려지지 않은 도구도 잡기 위한 일반 스캔.
+  // ChromeDriver의 $cdc_ 접두처럼 패턴은 유지되는 경우가 많습니다.
+  run("automation.suspicious_globals", () =>
+    Object.getOwnPropertyNames(window)
+      .filter((k) => /(cdc_|wdc_|selenium|webdriver|fxdriver|puppeteer|playwright|phantom|nightmare)/i.test(k))
+      .sort());
+
+  run("automation.suspicious_document_keys", () =>
+    Object.getOwnPropertyNames(document)
+      .filter((k) => /(cdc_|wdc_|selenium|webdriver|fxdriver)/i.test(k))
+      .sort());
+
+  run("navigator.webdriver", () => navigator.webdriver);
+
+  // webdriver 속성이 어떻게 정의되어 있는지도 봅니다.
+  // 스텔스 도구가 JS로 덮어쓰면 네이티브 getter가 아니게 됩니다.
+  run("webdriver.descriptor", () => {
+    const d = Object.getOwnPropertyDescriptor(Navigator.prototype, "webdriver");
+    if (!d) return "absent";
+    if (d.get) return isNative(d.get) ? "native-getter" : "js-getter";
+    return "value";
+  });
+
+  // ------------------------------------------------- 4층: navigator
+
+  run("navigator.user_agent", () => navigator.userAgent);
+  run("navigator.platform", () => navigator.platform);
+  run("navigator.vendor", () => navigator.vendor);
+  run("navigator.language", () => navigator.language);
+  run("navigator.languages", () => [...navigator.languages]);
+  run("navigator.hardware_concurrency", () => navigator.hardwareConcurrency);
+  run("navigator.device_memory", () => navigator.deviceMemory ?? null);
+  run("navigator.max_touch_points", () => navigator.maxTouchPoints);
+  run("navigator.pdf_viewer_enabled", () => navigator.pdfViewerEnabled ?? null);
+  run("navigator.cookie_enabled", () => navigator.cookieEnabled);
+  run("navigator.plugin_count", () => navigator.plugins.length);
+  run("navigator.plugin_names", () =>
+    Array.from(navigator.plugins, (p) => p.name));
+  run("navigator.mime_type_count", () => navigator.mimeTypes.length);
+
+  run("navigator.ua_data_platform", () => navigator.userAgentData?.platform ?? null);
+  run("navigator.ua_data_mobile", () => navigator.userAgentData?.mobile ?? null);
+  run("navigator.ua_data_brands", () =>
+    (navigator.userAgentData?.brands ?? []).map((b) => `${b.brand} ${b.version}`).sort());
+
+  run("navigator.connection", () => {
+    const c = navigator.connection;
+    return c ? `${c.effectiveType}/${c.downlink}/${c.rtt}` : null;
+  });
+
+  // ------------------------------------------------- 4층: 화면과 창
+
+  run("screen.size", () => `${screen.width}x${screen.height}`);
+  run("screen.avail_size", () => `${screen.availWidth}x${screen.availHeight}`);
+  run("screen.color_depth", () => screen.colorDepth);
+  run("screen.pixel_depth", () => screen.pixelDepth);
+  run("screen.device_pixel_ratio", () => devicePixelRatio);
+  run("screen.orientation", () => screen.orientation?.type ?? null);
+
+  run("window.inner_size", () => `${innerWidth}x${innerHeight}`);
+  run("window.outer_size", () => `${outerWidth}x${outerHeight}`);
+
+  // 브라우저 크롬(주소창·탭바)의 높이입니다.
+  // 헤드리스는 크롬이 없어서 0이 되는 경우가 많아 강한 신호입니다.
+  run("window.chrome_height", () => outerHeight - innerHeight);
+
+  // ------------------------------------------------- 4층: 렌더링
+
+  // WebGL은 값이 여럿이라 run()으로 감싸지 않고 직접 여러 키에 기록합니다.
+  try {
+    const c = document.createElement("canvas");
+    const gl = c.getContext("webgl2") || c.getContext("webgl");
+    probes["webgl.available"] = Boolean(gl);
+    if (gl) {
+      const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+      probes["webgl.vendor"] = gl.getParameter(gl.VENDOR);
+      probes["webgl.renderer"] = gl.getParameter(gl.RENDERER);
+      probes["webgl.unmasked_vendor"] = dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : null;
+      probes["webgl.unmasked_renderer"] = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : null;
+      probes["webgl.version"] = gl.getParameter(gl.VERSION);
+      probes["webgl.shading_language"] = gl.getParameter(gl.SHADING_LANGUAGE_VERSION);
+      probes["webgl.max_texture_size"] = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+      probes["webgl.extension_count"] = (gl.getSupportedExtensions() || []).length;
+      // getParameter가 JS로 덮어써졌는지 봅니다. 스텔스 도구의 흔한 패치 지점입니다.
+      probes["webgl.get_parameter_native"] = isNative(gl.getParameter);
+    }
+  } catch (e) {
+    errors["webgl"] = String(e);
+  }
+
+  run("canvas.hash", () => {
+    const c = document.createElement("canvas");
+    c.width = 240; c.height = 60;
+    const ctx = c.getContext("2d");
+    ctx.textBaseline = "top";
+    ctx.font = '14px "Arial"';
+    ctx.fillStyle = "#f60";
+    ctx.fillRect(0, 0, 100, 20);
+    ctx.fillStyle = "#069";
+    ctx.fillText("unkongnown \u{1F512}", 2, 15);
+    ctx.fillStyle = "rgba(102,204,0,0.7)";
+    ctx.fillText("unkongnown \u{1F512}", 4, 25);
+    return fnv1a(c.toDataURL());
+  });
+
+  run("canvas.to_data_url_native", () =>
+    isNative(HTMLCanvasElement.prototype.toDataURL));
+
+  // ------------------------------------------------- 4층: 오디오
+
+  run("audio.sample_rate", () => {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    const ctx = new Ctx();
+    const rate = ctx.sampleRate;
+    ctx.close?.();
+    return rate;
+  });
+
+  await runAsync("audio.hash", async () => {
+    const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!Ctx) return null;
+    const ctx = new Ctx(1, 5000, 44100);
+    const osc = ctx.createOscillator();
+    osc.type = "triangle";
+    osc.frequency.value = 10000;
+    const comp = ctx.createDynamicsCompressor();
+    osc.connect(comp);
+    comp.connect(ctx.destination);
+    osc.start(0);
+    const buf = await ctx.startRendering();
+    const data = buf.getChannelData(0);
+    let sum = 0;
+    for (let i = 4500; i < 5000; i++) sum += Math.abs(data[i]);
+    return fnv1a(sum.toString());
+  });
+
+  // ------------------------------------------------- 4층: 폰트
+
+  // 후보 폰트를 기본 글꼴과 나란히 지정했을 때 글자 크기가 달라지면
+  // 그 폰트가 설치되어 있다는 뜻입니다.
+  run("fonts.present", () => {
+    const CANDIDATES = [
+      "Arial", "Arial Black", "Arial Narrow", "Calibri", "Cambria", "Comic Sans MS",
+      "Courier New", "Georgia", "Helvetica", "Helvetica Neue", "Impact",
+      "Lucida Console", "Lucida Grande", "Menlo", "Monaco", "Palatino",
+      "Segoe UI", "Tahoma", "Times New Roman", "Trebuchet MS", "Verdana",
+      "AppleGothic", "Apple SD Gothic Neo", "Malgun Gothic", "NanumGothic",
+      "MS Gothic", "SimSun", "Noto Sans CJK KR", "DejaVu Sans", "Liberation Sans",
+    ];
+    const BASE = ["monospace", "sans-serif", "serif"];
+
+    const span = document.createElement("span");
+    span.style.cssText = "position:absolute;left:-9999px;top:-9999px;font-size:72px";
+    span.textContent = "mmmmmmmmmmlli";
+    document.body.appendChild(span);
+
+    const baseline = {};
+    for (const b of BASE) {
+      span.style.fontFamily = b;
+      baseline[b] = [span.offsetWidth, span.offsetHeight];
+    }
+
+    const found = [];
+    for (const f of CANDIDATES) {
+      for (const b of BASE) {
+        span.style.fontFamily = `"${f}",${b}`;
+        if (span.offsetWidth !== baseline[b][0] || span.offsetHeight !== baseline[b][1]) {
+          found.push(f);
+          break;
+        }
+      }
+    }
+    span.remove();
+    return found;
+  });
+
+  // ------------------------------------------------- 4층: 환경
+
+  run("env.timezone", () => Intl.DateTimeFormat().resolvedOptions().timeZone);
+  run("env.locale", () => Intl.DateTimeFormat().resolvedOptions().locale);
+  run("env.timezone_offset", () => new Date().getTimezoneOffset());
+  run("env.prefers_dark", () => matchMedia("(prefers-color-scheme: dark)").matches);
+  run("env.prefers_reduced_motion", () => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  run("env.visibility_state", () => document.visibilityState);
+  run("env.has_focus", () => document.hasFocus());
+
+  run("env.chrome_object", () => typeof window.chrome);
+  run("env.chrome_runtime", () => typeof window.chrome?.runtime);
+  run("env.chrome_keys", () =>
+    window.chrome ? Object.keys(window.chrome).sort() : null);
+
+  // 헤드리스 Chrome에서 Notification.permission과 permissions.query가
+  // 서로 모순되는 값을 내던 고전적 신호입니다.
+  run("notification.permission", () => Notification?.permission ?? null);
+  await runAsync("permissions.notifications", async () => {
+    const r = await navigator.permissions.query({ name: "notifications" });
+    return r.state;
+  });
+
+  await runAsync("media.device_kinds", async () => {
+    const ds = await navigator.mediaDevices.enumerateDevices();
+    return ds.map((d) => d.kind).sort();
+  });
+
+  // ------------------------------------------------- 4층: WebRTC
+  //
+  // WebRTC는 UDP로 직접 연결을 협상하므로 HTTP 프록시를 타지 않습니다.
+  // 그래서 프록시 뒤에 있어도 실제 IP가 드러납니다.
+  //
+  // 다만 이것 자체는 봇 신호가 아닙니다. 진짜 브라우저도 똑같이 드러냅니다.
+  // 문제가 되는 것은 프록시를 쓸 때 HTTP가 말하는 IP와 어긋나는 경우입니다.
+  //
+  // Chrome은 기본적으로 로컬 IP를 mDNS 이름(...local)으로 가립니다.
+  // 날 IP가 보이면 그 보호가 꺼져 있다는 뜻이라 오히려 특이합니다.
+
+  // 후보 수집은 외부 STUN 서버를 부르므로 기본값이 아닙니다.
+  // 순수 로컬 계측에 외부 호출이 섞이면 오프라인에서 깨지고 매 캡처가
+  // 몇 초씩 느려집니다.
+  if (cfg.webrtc) await runAsync("webrtc.candidates", async () => {
+    if (!window.RTCPeerConnection) return null;
+
+    const pc = new RTCPeerConnection({
+      iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
+    });
+    pc.createDataChannel("wk");
+
+    const kinds = new Set();
+    await new Promise((done) => {
+      const stop = setTimeout(done, 2500);
+      pc.onicecandidate = (e) => {
+        if (!e.candidate) { clearTimeout(stop); done(); return; }
+        const c = e.candidate.candidate;
+        // typ host | srflx | relay
+        const m = /\btyp (\w+)/.exec(c);
+        if (m) kinds.add(m[1]);
+        // 주소 자체는 저장하지 않습니다. 종류만 봐도 충분하고,
+        // 캡처 파일에 공인 IP를 남기지 않기 위해서입니다.
+        if (/\.local\b/.test(c)) kinds.add("mdns");
+        else if (/\b(\d{1,3}\.){3}\d{1,3}\b/.test(c)) kinds.add("rawip");
+      };
+      pc.createOffer().then((o) => pc.setLocalDescription(o)).catch(() => {
+        clearTimeout(stop);
+        done();
+      });
+    });
+    pc.close();
+    return [...kinds].sort();
+  });
+
+  run("webrtc.available", () => typeof window.RTCPeerConnection === "function");
+
+  run("native.permissions_query", () => isNative(navigator.permissions.query));
+  run("native.enumerate_devices", () => isNative(navigator.mediaDevices?.enumerateDevices));
+
+  // ---------------------------------------------------------------- 전송
+
+  const payload = { token: cfg.token, probes, errors };
+  const status = document.getElementById("status");
+
+  try {
+    const res = await fetch("/collect", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+    status.textContent = `캡처 완료 — 프로브 ${Object.keys(probes).length}개. 이 탭은 닫아도 됩니다.`;
+    status.className = "done";
+  } catch (e) {
+    status.textContent = `전송 실패: ${e}`;
+    status.className = "fail";
+  }
+
+  // 화면에도 결과를 보여줍니다.
+  const table = document.getElementById("out");
+  for (const k of Object.keys(probes).sort()) {
+    const tr = table.insertRow();
+    tr.insertCell().textContent = k;
+    const v = probes[k];
+    tr.insertCell().textContent = Array.isArray(v)
+      ? (v.length ? v.join(", ") : "—")
+      : String(v);
+  }
+  for (const k of Object.keys(errors).sort()) {
+    const tr = table.insertRow();
+    tr.insertCell().textContent = k;
+    const td = tr.insertCell();
+    td.textContent = errors[k];
+    td.className = "warn";
+  }
+})();
+</script>

@@ -1,0 +1,176 @@
+{
+  "label": "엔진 조작 5",
+  "captured_at": "2026-08-13T16:13:56.994725+09:00",
+  "network": {
+    "ja4": {
+      "ja4": "t13d1516h2_8daaf6152771_806a8c22fdea",
+      "ja4_r": "t13d1516h2_002f,0035,009c,009d,1301,1302,1303,c013,c014,c02b,c02c,c02f,c030,cca8,cca9_0005,000a,000b,000d,0012,0017,001b,0023,002b,002d,0033,44cd,fe0d,ff01_0904,0905,0906,0403,0804,0401,0503,0805,0501,0806,0601",
+      "protocol": "t",
+      "tls_version": "13",
+      "sni": "d",
+      "cipher_count": 15,
+      "extension_count": 16,
+      "alpn_chars": "h2",
+      "server_name": "localhost",
+      "alpn": [
+        "h2",
+        "http/1.1"
+      ]
+    },
+    "negotiated_alpn": "h2",
+    "negotiated_tls_version": 772,
+    "negotiated_cipher": "TLS_AES_128_GCM_SHA256",
+    "remote_addr": "127.0.0.1:64212"
+  },
+  "http2": {
+    "settings": [
+      {
+        "id": 1,
+        "name": "HEADER_TABLE_SIZE",
+        "value": 65536
+      },
+      {
+        "id": 2,
+        "name": "ENABLE_PUSH",
+        "value": 0
+      },
+      {
+        "id": 4,
+        "name": "INITIAL_WINDOW_SIZE",
+        "value": 6291456
+      },
+      {
+        "id": 6,
+        "name": "MAX_HEADER_LIST_SIZE",
+        "value": 262144
+      }
+    ],
+    "window_update": 15663105,
+    "pseudo_header_order": [
+      ":method",
+      ":authority",
+      ":scheme",
+      ":path"
+    ],
+    "header_order": [
+      "sec-ch-ua",
+      "sec-ch-ua-mobile",
+      "sec-ch-ua-platform",
+      "upgrade-insecure-requests",
+      "user-agent",
+      "accept",
+      "sec-fetch-site",
+      "sec-fetch-mode",
+      "sec-fetch-user",
+      "sec-fetch-dest",
+      "accept-encoding",
+      "accept-language",
+      "priority"
+    ],
+    "akamai": "1:65536,2:0,4:6291456,6:262144|15663105|0|m,a,s,p"
+  },
+  "http": {
+    "proto": "HTTP/2.0",
+    "method": "GET",
+    "host": "localhost:8443",
+    "path": "/",
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+    "header_names": [
+      "Accept",
+      "Accept-Encoding",
+      "Accept-Language",
+      "Priority",
+      "Sec-Ch-Ua",
+      "Sec-Ch-Ua-Mobile",
+      "Sec-Ch-Ua-Platform",
+      "Sec-Fetch-Dest",
+      "Sec-Fetch-Mode",
+      "Sec-Fetch-Site",
+      "Sec-Fetch-User",
+      "Upgrade-Insecure-Requests",
+      "User-Agent"
+    ],
+    "header_order": [
+      "sec-ch-ua",
+      "sec-ch-ua-mobile",
+      "sec-ch-ua-platform",
+      "upgrade-insecure-requests",
+      "user-agent",
+      "accept",
+      "sec-fetch-site",
+      "sec-fetch-mode",
+      "sec-fetch-user",
+      "sec-fetch-dest",
+      "accept-encoding",
+      "accept-language",
+      "priority"
+    ],
+    "headers": {
+      "Accept": [
+        "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+      ],
+      "Accept-Encoding": [
+        "gzip, deflate, br, zstd"
+      ],
+      "Accept-Language": [
+        "ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7"
+      ],
+      "Priority": [
+        "u=0, i"
+      ],
+      "Sec-Ch-Ua": [
+        "\"Not=A?Brand\";v=\"99\", \"Google Chrome\";v=\"151\", \"Chromium\";v=\"151\""
+      ],
+      "Sec-Ch-Ua-Mobile": [
+        "?0"
+      ],
+      "Sec-Ch-Ua-Platform": [
+        "\"macOS\""
+      ],
+      "Sec-Fetch-Dest": [
+        "document"
+      ],
+      "Sec-Fetch-Mode": [
+        "navigate"
+      ],
+      "Sec-Fetch-Site": [
+        "none"
+      ],
+      "Sec-Fetch-User": [
+        "?1"
+      ],
+      "Upgrade-Insecure-Requests": [
+        "1"
+      ],
+      "User-Agent": [
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36"
+      ]
+    }
+  },
+  "js": {
+    "probes": {
+      "behavior.completed": true,
+      "click.count": 2,
+      "click.dwell_mean_ms": 67.75,
+      "click.dwell_stddev_ms": 26.15,
+      "click.moves_before_first": 43,
+      "key.count": 21,
+      "key.dwell_mean_ms": 109.17,
+      "key.dwell_stddev_ms": 32.74,
+      "key.interval_mean_ms": 163.82,
+      "key.interval_min_ms": 67.7,
+      "key.interval_stddev_ms": 106.01,
+      "mouse.direction_changes": 21,
+      "mouse.duration_ms": 6537.1,
+      "mouse.efficiency": 0.66,
+      "mouse.event_count": 94,
+      "mouse.interval_mean_ms": 70.29,
+      "mouse.path_length": 685.5,
+      "mouse.pause_count": 4,
+      "mouse.speed_median": 204.9,
+      "mouse.speed_p95": 1114.9,
+      "mouse.speed_samples": 93,
+      "mouse.straight_distance": 452.7
+    }
+  }
+}
