@@ -201,7 +201,7 @@ func TestThinkStretchesSessionPacing(t *testing.T) {
 		t.Skipf("Chrome을 찾을 수 없어 건너뜁니다: %v", err)
 	}
 
-	run := func(think bool) session.Metrics {
+	run := func(think bool) (session.Metrics, []engine.NetEntry) {
 		flow, url := newTLSFlow(t)
 		ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
 		defer cancel()
@@ -211,6 +211,12 @@ func TestThinkStretchesSessionPacing(t *testing.T) {
 			t.Fatalf("브라우저 기동: %v", err)
 		}
 		defer s.Close()
+
+		net, err := s.WatchNetwork(ctx)
+		if err != nil {
+			t.Fatalf("네트워크 기록: %v", err)
+		}
+		defer net.Stop()
 
 		pause := func() error {
 			if !think {
@@ -237,10 +243,11 @@ func TestThinkStretchesSessionPacing(t *testing.T) {
 		if err := flow.Wait(ctx, 1200*time.Millisecond); err != nil {
 			t.Fatalf("흐름 대기: %v", err)
 		}
-		return session.Analyze(flow.Recorder().Hits())
+		return session.Analyze(flow.Recorder().Hits()), net.Entries()
 	}
 
-	with, without := run(true), run(false)
+	with, withNet := run(true)
+	without, withoutNet := run(false)
 	t.Logf("Think 있음: 생각시간 %.0fms · 총 %.1f초 · 몰림 %d",
 		with.ThinkMS.P50, with.DurationMS/1000, with.BurstMax)
 	t.Logf("Think 없음: 생각시간 %.0fms · 총 %.1f초 · 몰림 %d",
@@ -256,10 +263,35 @@ func TestThinkStretchesSessionPacing(t *testing.T) {
 	}
 	// 받아가는 것은 같아야 합니다. 페이싱만 달라져야지 흐름이 바뀌면
 	// 비교가 성립하지 않습니다.
-	if with.Requests != without.Requests {
+	//
+	// 서버에 닿은 수가 아니라 브라우저가 보낸 수를 견줍니다. Chrome은 기동
+	// 직후에 연결을 갈아치웁니다. 그때 오가던 하위 리소스는 서버에 닿지
+	// 못한 채 ERR_FAILED로 끝납니다. 실측에서 327번 중 2번이 그랬고 보낸
+	// 수는 327번 모두 같았습니다.
+	if len(withNet) != len(withoutNet) {
 		t.Errorf("요청 수가 달라짐: %d vs %d. 페이싱 외의 것이 바뀌었습니다",
-			with.Requests, without.Requests)
+			len(withNet), len(withoutNet))
 	}
+	// 서버 쪽 차이는 브라우저가 잃었다고 말한 만큼만 봐줍니다.
+	lost, lostWithout := failedRequests(withNet), failedRequests(withoutNet)
+	if with.Requests+lost != without.Requests+lostWithout {
+		t.Errorf("서버에 닿은 수가 설명되지 않음: %d(잃음 %d) vs %d(잃음 %d)",
+			with.Requests, lost, without.Requests, lostWithout)
+	}
+	if lost+lostWithout > 0 {
+		t.Logf("⚠ 서버에 닿기 전에 끊긴 요청: Think 있음 %d건, 없음 %d건", lost, lostWithout)
+	}
+}
+
+// failedRequests는 응답을 못 받고 끝난 요청을 셉니다.
+func failedRequests(entries []engine.NetEntry) int {
+	n := 0
+	for _, e := range entries {
+		if e.Failed != "" && e.Status == 0 {
+			n++
+		}
+	}
+	return n
 }
 
 // navigate는 우리 계측 서버로 이동합니다. 한 번 튀면 다시 겁니다.
